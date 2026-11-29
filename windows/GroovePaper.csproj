@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>GroovePaper</AssemblyName>
+    <Version>1.8.2</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <Resource Include="../shared/*.ttf" Link="Fonts/%(Filename)%(Extension)" />
+    <Resource Include="../shared/IBM-Plex-OFL.txt" Link="Fonts/IBM-Plex-OFL.txt" />
+  </ItemGroup>
+</Project>

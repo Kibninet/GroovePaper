@@ -1,0 +1,42 @@
+# 唱片小组件
+
+## Windows 10 / 11
+
+Windows x64 有两个下载包。升级时先从右键菜单退出旧版。
+
+- 轻量版 `GroovePaper-1.8.2-Windows-x64-Lite.zip`，解压后运行 `GroovePaper.exe`。使用系统已有的 [.NET 8 Windows Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/8.0)。
+- 独立版 `GroovePaper-1.8.2-Windows-x64.exe`，随包携带 .NET 和 WPF 运行库，双击即可运行。
+
+两个版本均可在 [GitHub Releases](https://github.com/Kibninet/GroovePaper/releases) 下载。
+
+- 专辑封面铺满唱片外圈，中央小盘芯采用黑胶材质。
+- 拖到屏幕任一边缘松手，唱片会贴边，亚克力面板和投影渐隐。默认只留半张唱片和一行透明底的当前歌词。鼠标靠近唱片后，歌名、前后歌词、播放控件和本机次数会浮出。右键可隐藏歌词或关闭吸附。
+- 拖动右下角或按住 Ctrl 滚动鼠标滚轮可缩放，贴边时也能用滚轮。歌词字号随盘面同比缩放，歌词按屏幕可用空间排行。窗口边长支持 96–1440 个 Windows 逻辑像素，最大尺寸受当前屏幕可用空间限制。
+- 点击唱片或波形暂停，封面随即下滑。点击封面恢复播放。
+- 播放时，鼠标移入卡片可切歌或打开歌词。换歌时旧唱片抽出，新唱片再进场，贴边时沿所贴边缘进出。暂停或贴边时也可右键切歌。
+- 抓住唱片朝所贴的屏幕边缘拖一下并松手，可以切到下一首。亚克力状态下朝最近的屏幕边缘拖动也可切歌。拖卡片空白处可以移动和吸附。
+- 当前网易云曲目有专辑 ID 时，右键「播放该专辑」会打开网易云音乐并播放该专辑。
+- 点击歌名，正在播放的整张唱片跨在亚克力侧边继续转，歌手、歌名和时间沿另一侧竖排。网易云可从本地队列预览最多五首。QQ 音乐已在运行且向 Windows 无障碍接口暴露了播放队列时，会按正在播放的曲名和歌手定位并显示后续曲目。未取得队列时显示可用的「上一首」和「下一首」。点空白或按 Esc 收起。
+- 点击队列唱片会通过现有会话在后台切歌。切换过程中会核对每一首的位置，顺序变化时停止，并在唱片架显示结果。
+- 歌词随进度逐行滚动，当前行在中间高亮。网易云优先用歌曲 ID 取歌词，其他来源在显示歌词时自动按曲名、歌手、专辑和时长匹配时间戳歌词。右键可打开本地 LRC。
+- 本机收听次数从新版开始记录。每次实际播放满 30 秒计一次。不到 60 秒的曲目，播放满一半计一次。暂停时间和拖动跳过的时长不计入。
+
+## 播放与计时
+
+应用读取 Windows 系统媒体会话。QQ 音乐、Spotify、Apple Music、酷狗、酷我和浏览器等播放器上报的曲名、封面、进度和播放控制均可接入。右键「音乐来源」可以自动跟随或指定一个当前可用的播放器。Windows 网易云音乐桌面端还通过本地播放事件同步播放、暂停、恢复和拖动进度，从本地播放队列读取歌手、总时长和专辑封面。播放事件读取参考 [dsh-cloudmusic-player](https://github.com/jx70/dsh-cloudmusic-player)。播放器缺少实时进度或总时长时，对应位置显示 `−:−−`。
+
+封面以播放器上报的图为准，缺失时尝试用网易云公开曲库匹配。跨平台歌词会查询 [LRCLIB](https://lrclib.net/) 和网易云。查询只使用曲目元数据。
+
+如果网易云未注册系统媒体会话，播放和切歌使用它的默认全局快捷键 `Ctrl+Alt+P` 和 `Ctrl+Alt+←/→`。这些快捷键由网易云设置管理。
+
+完整卡片使用白色亚克力、柔和投影和 IBM Plex Mono 字体。暂停时封面从圆弧展开到整个卡片，恢复播放时收回。
+
+## 源码构建
+
+```powershell
+dotnet publish ./windows/GroovePaper.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o ./dist/windows-1.8.2
+dotnet publish ./windows/GroovePaper.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o ./dist/windows-1.8.2-lite
+Compress-Archive -Path ./dist/windows-1.8.2-lite/GroovePaper.exe -DestinationPath ./dist/GroovePaper-1.8.2-Windows-x64-Lite.zip -CompressionLevel Optimal
+```
+
+Windows 构建需要 .NET 8 SDK。字体许可见 `shared/IBM-Plex-OFL.txt`。

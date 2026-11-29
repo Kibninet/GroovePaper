@@ -1,0 +1,7 @@
+/android/
+/dist/
+**/bin/
+**/obj/
+/.vs/
+*.user
+*.suo
