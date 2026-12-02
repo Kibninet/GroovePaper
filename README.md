@@ -6,8 +6,8 @@
 
 Windows x64 有两个下载包。升级时先从右键菜单退出旧版，再用新包里的程序覆盖原来的 `GroovePaper.exe`。保留原路径和文件名，任务栏快捷方式和开机自启可以继续使用。
 
-- 轻量版 `GroovePaper-1.8.7-Windows-x64-Lite.zip`，解压后运行 `GroovePaper.exe`。使用系统已有的 [.NET 8 Windows Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/8.0)。
-- 独立版 `GroovePaper-1.8.7-Windows-x64.exe`，随包携带 .NET 和 WPF 运行库，双击即可运行。覆盖安装时把下载的文件改名为 `GroovePaper.exe`。
+- 轻量版 `GroovePaper-1.8.8-Windows-x64-Lite.zip`，解压后运行 `GroovePaper.exe`。使用系统已有的 [.NET 8 Windows Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/8.0)。
+- 独立版 `GroovePaper-1.8.8-Windows-x64.exe`，随包携带 .NET 和 WPF 运行库，双击即可运行。覆盖安装时把下载的文件改名为 `GroovePaper.exe`。
 
 已发布版本可在 [GitHub Releases](https://github.com/Kibninet/GroovePaper/releases) 下载。
 
@@ -23,6 +23,7 @@ Windows x64 有两个下载包。升级时先从右键菜单退出旧版，再�
 - 点击歌名，正在播放的整张唱片跨在亚克力侧边继续转，歌手、歌名和时间沿另一侧竖排。网易云可从本地队列预览最多五首。QQ 音乐已在运行且向 Windows 无障碍接口暴露了播放队列时，会按正在播放的曲名和歌手定位并显示后续曲目。未取得队列时显示可用的「上一首」和「下一首」。点空白或按 Esc 收起。
 - 点击队列唱片会通过现有会话在后台切歌。确认选中曲目后，旧唱片滑开，选中的唱片从叠放位置移到最前面继续旋转。切换过程中会核对每一首的位置，顺序变化时停止，并在唱片栏显示结果。
 - 歌词随进度逐行滚动，当前行在中间高亮。网易云优先用歌曲 ID 取歌词，其他来源在显示歌词时自动按曲名、歌手、专辑和时长匹配时间戳歌词。右键可打开本地 LRC。
+- 在右键菜单「歌词颜色」中可自定义颜色或恢复默认，悬浮和贴边歌词共用这一设置。
 - 本机收听次数从新版开始记录。每次实际播放满 30 秒计一次。不到 60 秒的曲目，播放满一半计一次。暂停时间和拖动跳过的时长不计入。
 
 ## 播放与计时
@@ -40,7 +41,7 @@ Windows x64 有两个下载包。升级时先从右键菜单退出旧版，再�
 ```powershell
 dotnet publish ./windows/GroovePaper.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o ./dist/windows-release
 dotnet publish ./windows/GroovePaper.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o ./dist/windows-release-lite
-Compress-Archive -Path ./dist/windows-release-lite/GroovePaper.exe -DestinationPath ./dist/GroovePaper-1.8.7-Windows-x64-Lite.zip -CompressionLevel Optimal
+Compress-Archive -Path ./dist/windows-release-lite/GroovePaper.exe -DestinationPath ./dist/GroovePaper-1.8.8-Windows-x64-Lite.zip -CompressionLevel Optimal
 ```
 
 Windows 构建需要 .NET 8 SDK。字体许可见 `shared/IBM-Plex-OFL.txt`。

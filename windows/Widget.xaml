@@ -101,6 +101,10 @@
             </MenuItem>
             <MenuItem x:Name="AlbumMenu" Header="播放该专辑" IsEnabled="False" Click="PlayCurrentAlbum" />
             <MenuItem x:Name="LyricsMenu" Header="显示歌词" Click="ToggleLyrics" />
+            <MenuItem Header="歌词颜色">
+                <MenuItem Header="自定义…" Click="PickLyricColor" />
+                <MenuItem x:Name="ResetLyricColorMenu" Header="恢复默认" IsEnabled="False" Click="ResetLyricColor" />
+            </MenuItem>
             <MenuItem x:Name="EdgeLyricsPositionMenu" Header="贴边歌词位置" Visibility="Collapsed">
                 <MenuItem x:Name="EditLyricsPositionMenu" Header="拖动调整" Click="ToggleEdgeLyricEditing" />
                 <MenuItem x:Name="ResetLyricsPositionMenu" Header="恢复默认" Click="ResetEdgeLyricPosition" />
