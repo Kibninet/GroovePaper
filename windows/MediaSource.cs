@@ -209,19 +209,77 @@ internal sealed class MediaSource : IDisposable
             : controls.IsPlayEnabled && await session.TryPlayAsync();
     }
 
-    public async Task<bool> SkipAsync(Track? track, bool next)
+    private bool CanUseNetEaseShortcut(Track? track) =>
+        track is { SourceId: MediaPlatform.NetEaseId } &&
+        (UsesLocalNetEase(track) || SessionFor(track) is not null) && _netease.HasPlayerWindow;
+
+    private async Task<bool> RequestSkipAsync(Track? track, bool next)
     {
-        if (UsesLocalNetEase(track)) return _netease.Skip(next);
-        if (SessionFor(track) is not { } session || session.GetPlaybackInfo()?.Controls is not { } controls) return false;
-        return next
-            ? controls.IsNextEnabled && await session.TrySkipNextAsync()
-            : controls.IsPreviousEnabled && await session.TrySkipPreviousAsync();
+        if (SessionFor(track) is { } session)
+        {
+            var request = next ? session.TrySkipNextAsync() : session.TrySkipPreviousAsync();
+            if (await request.AsTask().WaitAsync(TimeSpan.FromSeconds(2))) return true;
+        }
+
+        return CanUseNetEaseShortcut(track) && _netease.Skip(next);
     }
+
+    public async Task<QueuePlayResult> SkipAsync(Track? track, bool next)
+    {
+        if (track is null) return QueuePlayResult.Unavailable;
+        var session = SessionFor(track);
+        var local = CanUseNetEaseShortcut(track) ? _netease.Read() : null;
+        var before = local ?? (session is null ? null : await ReadSkipSampleAsync(session));
+        if (before is null || !await RequestSkipAsync(track, next)) return QueuePlayResult.Unavailable;
+
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
+        do
+        {
+            await Task.Delay(120);
+            if (_disposed || (session is null ? !UsesLocalNetEase(track) : SessionFor(track) is null))
+                return QueuePlayResult.Unavailable;
+            var after = local is not null ? _netease.Read() : await ReadSkipSampleAsync(session!);
+            if (after is not null && ConfirmedSkip(before, after, next))
+            {
+                _metadataChanged = true;
+                return QueuePlayResult.Played;
+            }
+        }
+        while (System.Diagnostics.Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(2.5));
+        return QueuePlayResult.TimedOut;
+    }
+
+    private static async Task<Track> ReadSkipSampleAsync(Session session)
+    {
+        var properties = await session.TryGetMediaPropertiesAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(1));
+        var timeline = session.GetTimelineProperties();
+        var artist = string.IsNullOrWhiteSpace(properties.Artist) ? properties.AlbumArtist : properties.Artist;
+        return new Track(properties.Title?.Trim() ?? "", artist?.Trim() ?? "", null, false, false,
+            timeline.Position - timeline.StartTime, timeline.EndTime - timeline.StartTime, 1,
+            timeline.EndTime > timeline.StartTime, System.Diagnostics.Stopwatch.GetTimestamp(),
+            AlbumTitle: properties.AlbumTitle?.Trim() ?? "");
+    }
+
+    internal static bool ConfirmedSkip(Track before, Track after, bool next)
+    {
+        if (before.SongId.Length > 0 && after.SongId.Length > 0 && before.SongId != after.SongId) return true;
+        if (after.Title.Length == 0 || before.Title.Length == 0) return false;
+        if (!TrackSignature.SameName(before.Title, after.Title) ||
+            HasDifferentValue(before.Artist, after.Artist) ||
+            HasDifferentValue(before.AlbumTitle, after.AlbumTitle)) return true;
+        // Some players restart the song when Previous is pressed after its first few seconds.
+        return !next && before.HasPosition && after.HasPosition &&
+            before.Position >= TimeSpan.FromSeconds(4) && after.Position <= TimeSpan.FromSeconds(2);
+    }
+
+    private static bool HasDifferentValue(string before, string after) =>
+        before.Length > 0 && after.Length > 0 && !TrackSignature.SameName(before, after);
 
     public UpcomingTrack[] GetUpcoming(Track? current)
     {
         if (current is null) return [];
         var info = SessionFor(current)?.GetPlaybackInfo();
+        var neteaseControl = CanUseNetEaseShortcut(current);
         if (MediaPlatform.IsQqMusic(current.SourceId) && info is not null && CanFollowOrder(info))
         {
             var queue = _qqQueue.Upcoming(current);
@@ -229,21 +287,21 @@ internal sealed class MediaSource : IDisposable
                 return queue.Select(row => new UpcomingTrack(row.Title, row.Artist, row.Key, "",
                     info.Controls.IsNextEnabled ? QueueAction.PlayQueuedTrack : QueueAction.Preview, row.Seconds)).ToArray();
         }
-        if (current.SourceId == MediaPlatform.NetEaseId && (info is not null || UsesLocalNetEase(current)) &&
+        if (current.SourceId == MediaPlatform.NetEaseId && (info is not null || neteaseControl) &&
             CanFollowOrder(info))
         {
             var queue = _netease.Upcoming(current.SongId, info?.AutoRepeatMode == Windows.Media.MediaPlaybackAutoRepeatMode.List);
             if (queue.Length > 0)
             {
-                var action = UsesLocalNetEase(current) || info?.Controls.IsNextEnabled == true
+                var action = neteaseControl || info?.Controls.IsNextEnabled == true
                     ? QueueAction.PlayQueuedTrack : QueueAction.Preview;
                 return queue.Select(track => new UpcomingTrack(track.Title, track.Artist, track.Id, track.Cover, action)).ToArray();
             }
         }
         var controls = new List<UpcomingTrack>(2);
-        if (UsesLocalNetEase(current) || info?.Controls.IsNextEnabled == true)
+        if (neteaseControl || info?.Controls.IsNextEnabled == true)
             controls.Add(new UpcomingTrack("下一首", "", "", "", QueueAction.Next));
-        if (UsesLocalNetEase(current) || info?.Controls.IsPreviousEnabled == true)
+        if (neteaseControl || info?.Controls.IsPreviousEnabled == true)
             controls.Add(new UpcomingTrack("上一首", "", "", "", QueueAction.Previous));
         return controls.ToArray();
     }
@@ -254,7 +312,7 @@ internal sealed class MediaSource : IDisposable
             return await PlayQqQueuedTrackAsync(track, requestedId);
         if (track is not { SourceId: MediaPlatform.NetEaseId }) return QueuePlayResult.Unavailable;
         var info = SessionFor(track)?.GetPlaybackInfo();
-        if ((!UsesLocalNetEase(track) && info?.Controls.IsNextEnabled != true) || !CanFollowOrder(info))
+        if ((!CanUseNetEaseShortcut(track) && info?.Controls.IsNextEnabled != true) || !CanFollowOrder(info))
             return QueuePlayResult.Unavailable;
 
         var wrap = info?.AutoRepeatMode == Windows.Media.MediaPlaybackAutoRepeatMode.List;
@@ -265,8 +323,9 @@ internal sealed class MediaSource : IDisposable
             id => _netease.Upcoming(id, wrap).FirstOrDefault()?.Id,
             () => Task.FromResult(_netease.Read()?.SongId),
             () => !_disposed && (UsesLocalNetEase(track) || SessionFor(track) is { } session && CanFollowOrder(session.GetPlaybackInfo())),
-            () => SkipAsync(track, true));
+            () => RequestSkipAsync(track, true));
         if (result != QueuePlayResult.Played) return result;
+        _metadataChanged = true;
 
         if (SessionFor(track) is { } selected && selected.GetPlaybackInfo() is { } last &&
             last.PlaybackStatus != Playback.Playing && last.Controls.IsPlayEnabled)
@@ -305,8 +364,10 @@ internal sealed class MediaSource : IDisposable
                     string.IsNullOrWhiteSpace(properties.Title) ? null : "unknown:" + properties.Title;
             },
             () => !_disposed && SessionFor(track) is not null && CanFollowOrder(session.GetPlaybackInfo()),
-            () => SkipAsync(track, true));
-        if (result == QueuePlayResult.Played && SessionFor(track) is not null &&
+            () => RequestSkipAsync(track, true));
+        if (result != QueuePlayResult.Played) return result;
+        _metadataChanged = true;
+        if (SessionFor(track) is not null &&
             session.GetPlaybackInfo() is { } last && last.PlaybackStatus != Playback.Playing && last.Controls.IsPlayEnabled)
             await session.TryPlayAsync();
         return result;

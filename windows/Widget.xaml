@@ -101,6 +101,10 @@
             </MenuItem>
             <MenuItem x:Name="AlbumMenu" Header="播放该专辑" IsEnabled="False" Click="PlayCurrentAlbum" />
             <MenuItem x:Name="LyricsMenu" Header="显示歌词" Click="ToggleLyrics" />
+            <MenuItem x:Name="EdgeLyricsPositionMenu" Header="贴边歌词位置" Visibility="Collapsed">
+                <MenuItem x:Name="EditLyricsPositionMenu" Header="拖动调整" Click="ToggleEdgeLyricEditing" />
+                <MenuItem x:Name="ResetLyricsPositionMenu" Header="恢复默认" Click="ResetEdgeLyricPosition" />
+            </MenuItem>
             <MenuItem Header="打开本地 LRC…" Click="OpenLyricsFile" />
             <MenuItem x:Name="ListenMenu" Header="本机收听 0 次" IsEnabled="False" />
             <Separator />
@@ -382,6 +386,19 @@
                     </StackPanel>
                 </Grid>
             </StackPanel>
+            <Thumb x:Name="EdgeLyricsGrip" Width="88" Height="22" Margin="0,3,0,0" VerticalAlignment="Top"
+                   HorizontalAlignment="Center" Visibility="Collapsed" Cursor="SizeAll" Focusable="True"
+                   PreviewKeyDown="MediaKeys" DragStarted="StartLyricDrag" DragDelta="MoveLyricDrag"
+                   DragCompleted="CompleteLyricDrag" AutomationProperties.Name="拖动歌词位置">
+                <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border Background="#D2272727" CornerRadius="6" Padding="6,0">
+                            <TextBlock Text="拖动歌词" Foreground="White" FontSize="11" FontFamily="{StaticResource Mono}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Thumb.Template>
+            </Thumb>
           </Grid>
         </Popup>
         <Popup x:Name="ShelfPopup" AllowsTransparency="True" StaysOpen="False" Placement="Custom"

@@ -153,6 +153,7 @@ public partial class Widget
     private void SetDock(DockEdge edge, bool animate)
     {
         if (_dock == edge) return;
+        SetEdgeLyricEditing(false);
         ShelfPopup.IsOpen = false;
         FinishSkipPreview();
         _dock = edge;

@@ -273,7 +273,7 @@ public partial class Widget
         try
         {
             if (tile.SkipControl)
-                result = await _media.SkipAsync(_track, !tile.PreviousControl) ? QueuePlayResult.Played : QueuePlayResult.Unavailable;
+                result = await _media.SkipAsync(_track, !tile.PreviousControl);
             else
                 result = await _media.TryPlayQueuedTrackAsync(_track, tile.Entry.SongId);
         }

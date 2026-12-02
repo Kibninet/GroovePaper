@@ -34,6 +34,7 @@ public partial class Widget
         ShelfPopup.CustomPopupPlacementCallback = PlaceShelf;
         LocationChanged += (_, _) => UpdateLyricsPlacement();
         SizeChanged += (_, _) => ConfigureLyricsMode();
+        DpiChanged += (_, _) => ConfigureLyricsMode();
         UpdateListenCount();
         ConfigureLyricsMode();
     }
@@ -70,22 +71,31 @@ public partial class Widget
 
     private async Task<bool> SkipTrackAsync(bool next)
     {
+        if (_queuePlaybackPending) return false;
+        _queuePlaybackPending = true;
         try
         {
-            var sent = await _media.SkipAsync(_track, next);
-            if (sent) await RefreshAsync();
-            return sent;
+            return await _media.SkipAsync(_track, next) == QueuePlayResult.Played;
         }
-        catch (COMException)
+        catch (Exception e) when (e is COMException or TimeoutException)
         {
-            await RefreshAsync();
             return false;
+        }
+        finally
+        {
+            _queuePlaybackPending = false;
+            await RefreshAsync();
         }
     }
 
     private void MediaKeys(object sender, KeyEventArgs args)
     {
-        if (args.Key == Key.Escape && ShelfPopup.IsOpen)
+        if (args.Key == Key.Escape && _editingEdgeLyrics)
+        {
+            SetEdgeLyricEditing(false);
+            args.Handled = true;
+        }
+        else if (args.Key == Key.Escape && ShelfPopup.IsOpen)
         {
             ShelfPopup.IsOpen = false;
             args.Handled = true;
@@ -113,6 +123,7 @@ public partial class Widget
 
     private void SetLyricsOpen(bool open)
     {
+        if (!open) SetEdgeLyricEditing(false);
         if (_dock == DockEdge.None) _paperLyricsOpen = open;
         else _edgeLyricsEnabled = open;
         ApplyLyricsVisibility();
@@ -131,12 +142,18 @@ public partial class Widget
         LyricsMenu.Header = enabled ? "隐藏歌词" : "显示歌词";
     }
 
-    private void LyricsOpened(object? sender, EventArgs args) =>
-        ScreenWorkArea.SetClickThrough(LyricsPopup.Child, _dock != DockEdge.None && !_edgeRevealed);
+    private void LyricsOpened(object? sender, EventArgs args) => UpdateLyricsInput();
+
+    private void UpdateLyricsInput()
+    {
+        if (LyricsPopup.IsOpen)
+            ScreenWorkArea.SetClickThrough(LyricsPopup.Child, _dock != DockEdge.None && !_edgeRevealed && !_editingEdgeLyrics);
+    }
 
     private void LyricsClosed(object? sender, EventArgs args)
     {
         _lyricRequest?.Cancel();
+        SetEdgeLyricEditing(false);
     }
 
     private void ConfigureLyricsMode()
@@ -167,7 +184,8 @@ public partial class Widget
             EdgeHeading.HorizontalAlignment = EdgeFooter.HorizontalAlignment = anchor;
             EdgeRoll.Align(align);
         }
-        if (LyricsPopup.IsOpen) ScreenWorkArea.SetClickThrough(LyricsPopup.Child, edge && !_edgeRevealed);
+        UpdateEdgeLyricMenu();
+        UpdateLyricsInput();
         UpdateLyricsPlacement();
     }
 
@@ -177,7 +195,7 @@ public partial class Widget
         var left = new Point(4 - panel.Width, right.Y);
         var below = new Point((target.Width - panel.Width) / 2, target.Height - 4);
         var above = new Point(below.X, 4 - panel.Height);
-        var gap = 11 * LyricsScale;
+        var gap = 11 * target.Width / 320;
         var discDepth = 172d / 360;
         var edge = _dock switch
         {
@@ -188,8 +206,21 @@ public partial class Widget
             _ => default
         };
         if (_dock != DockEdge.None)
+        {
+            _edgeLyricPanelSize = panel;
+            if (_edgeLyricPositions.TryGetValue(_dock, out var saved) &&
+                PresentationSource.FromVisual(WidgetHost) is not null)
+            {
+                var work = ScreenWorkArea.DeviceBounds(this);
+                if (!work.IsEmpty)
+                {
+                    var relative = saved.ScreenOrigin(work, panel) - WidgetHost.PointToScreen(new Point());
+                    return [new CustomPopupPlacement((Point)relative, PopupPrimaryAxis.None)];
+                }
+            }
             return [new CustomPopupPlacement(edge, _dock is DockEdge.Left or DockEdge.Right
                 ? PopupPrimaryAxis.Vertical : PopupPrimaryAxis.Horizontal)];
+        }
         return new[] { right, left, below, above }.Select(location =>
             new CustomPopupPlacement(location, PopupPrimaryAxis.None)).ToArray();
     }
@@ -210,9 +241,12 @@ public partial class Widget
 
     private void ObserveEdgeHover()
     {
-        if (_dock == DockEdge.None || ShelfPopup.IsOpen || !IsLoaded ||
+        if (_dock == DockEdge.None || _editingEdgeLyrics || ShelfPopup.IsOpen || !IsLoaded ||
             !ScreenWorkArea.TryCursorPosition(out var cursor)) return;
         var near = NearDockedDisc(_dock, RenderSize, PointFromScreen(cursor));
+        if (!near && _edgeLyricsEnabled && _edgeLyricPositions.ContainsKey(_dock) &&
+            LyricsPopup.IsOpen && PresentationSource.FromVisual(EdgeRoll) is not null)
+            near = EdgeRoll.NearCurrentLine(EdgeRoll.PointFromScreen(cursor));
         if (!near && _edgeRevealed && LyricsPopup.IsOpen && PresentationSource.FromVisual(EdgeLyrics) is not null)
         {
             var bounds = new Rect(EdgeLyrics.RenderSize);
@@ -248,7 +282,7 @@ public partial class Widget
         Fade(EdgeFooter, revealed ? 1 : 0, motion);
         EdgeHeading.IsHitTestVisible = EdgeFooter.IsHitTestVisible = revealed;
         EdgeRoll.RevealNeighbors(revealed);
-        if (LyricsPopup.IsOpen) ScreenWorkArea.SetClickThrough(LyricsPopup.Child, _dock != DockEdge.None && !revealed);
+        UpdateLyricsInput();
     }
 
     private void ObserveFeatures(TimeSpan position)

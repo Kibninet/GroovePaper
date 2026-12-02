@@ -54,6 +54,14 @@ internal static class ScreenWorkArea
             window.PointFromScreen(new Point(work.Right, work.Bottom)));
     }
 
+    public static Rect DeviceBounds(Window window)
+    {
+        var handle = new WindowInteropHelper(window).Handle;
+        return handle != 0 && TryWorkArea(handle, out var work)
+            ? new Rect(new Point(work.Left, work.Top), new Point(work.Right, work.Bottom))
+            : Rect.Empty;
+    }
+
     public static (DockEdge Edge, double Room) DiscGesture(Window window, DockEdge dock, Point start)
     {
         var handle = new WindowInteropHelper(window).Handle;

@@ -19,10 +19,19 @@ public sealed class LyricsRoll : FrameworkElement
     private LyricFrame? _previous;
     private int _direction;
     private TextAlignment _alignment = TextAlignment.Center;
+    private Rect _currentLineBounds = Rect.Empty;
 
     public bool EdgeStyle { get; set; }
     private double Progress => (double)GetValue(ProgressProperty);
     private double NeighborOpacity => EdgeStyle ? (double)GetValue(NeighborOpacityProperty) : 1;
+
+    internal bool NearCurrentLine(Point position)
+    {
+        if (_currentLineBounds.IsEmpty) return false;
+        var bounds = _currentLineBounds;
+        bounds.Inflate(6, 5);
+        return bounds.Contains(position);
+    }
 
     internal void RevealNeighbors(bool reveal)
     {
@@ -70,6 +79,7 @@ public sealed class LyricsRoll : FrameworkElement
     protected override void OnRender(DrawingContext drawing)
     {
         base.OnRender(drawing);
+        _currentLineBounds = Rect.Empty;
         if (ActualWidth <= 0 || ActualHeight <= 0) return;
 
         drawing.PushClip(new RectangleGeometry(new Rect(RenderSize)));
@@ -116,7 +126,19 @@ public sealed class LyricsRoll : FrameworkElement
             Trimming = TextTrimming.CharacterEllipsis
         };
         var slot = Mix(start, end, progress);
-        drawing.DrawText(line, new Point(0, ActualHeight * (.5 + .34 * slot) - line.Height / 2));
+        var y = ActualHeight * (.5 + .34 * slot) - line.Height / 2;
+        drawing.DrawText(line, new Point(0, y));
+        if (EdgeStyle && emphasis >= .45)
+        {
+            var width = Math.Min(ActualWidth, line.Width);
+            var x = _alignment switch
+            {
+                TextAlignment.Left => 0,
+                TextAlignment.Right => ActualWidth - width,
+                _ => (ActualWidth - width) / 2
+            };
+            _currentLineBounds.Union(new Rect(x, y, width, line.Height));
+        }
     }
 
     private static double Mix(double start, double end, double progress) => start + (end - start) * progress;

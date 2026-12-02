@@ -371,6 +371,7 @@ public partial class Widget : Window
             SnapMenu.IsChecked = settings.SnapEnabled;
             _restoreDock = settings.Edge;
             _edgeLyricsEnabled = settings.EdgeLyrics;
+            RestoreEdgeLyricPositions(settings.EdgeLyricPositions);
             _media.PreferredSource = settings.Source ?? "";
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
@@ -394,11 +395,17 @@ public partial class Widget : Window
         CompositionTarget.Rendering -= AnimateExchange;
         _media.Changed -= MediaChanged;
         _media.Dispose();
+        SaveSettings();
+    }
+
+    private void SaveSettings()
+    {
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
             File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new Settings(
-                Width, Left, Top, Topmost, SnapMenu.IsChecked, _dock, _edgeLyricsEnabled, _media.PreferredSource)));
+                Width, Left, Top, Topmost, SnapMenu.IsChecked, _dock, _edgeLyricsEnabled, _media.PreferredSource,
+                _edgeLyricPositions)));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -407,5 +414,6 @@ public partial class Widget : Window
 
     private sealed record Settings(double Size, double Left, double Top, bool Pinned,
                                    bool SnapEnabled = true, DockEdge Edge = DockEdge.None,
-                                   bool EdgeLyrics = true, string? Source = null);
+                                   bool EdgeLyrics = true, string? Source = null,
+                                   Dictionary<DockEdge, EdgeLyricPosition>? EdgeLyricPositions = null);
 }

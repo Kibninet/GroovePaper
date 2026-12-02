@@ -32,6 +32,7 @@ internal sealed class NetEaseSource
     private long _queueStamp = -1;
     private NetEaseSong?[] _queue = [];
     private nint _window;
+    private int _playerId;
     private string _artKey = "";
     private Task<BitmapSource?>? _artTask;
     private long _coverRequestedAt;
@@ -40,6 +41,7 @@ internal sealed class NetEaseSource
     {
         string title = "";
         _window = 0;
+        _playerId = 0;
         var playerId = 0;
         var identities = new HashSet<int>();
         foreach (var process in Process.GetProcessesByName("cloudmusic"))
@@ -71,6 +73,7 @@ internal sealed class NetEaseSource
             title = caption.ToString().Trim();
             if (!title.Contains(" - ", StringComparison.Ordinal)) return null;
         }
+        _playerId = playerId;
         UpdateQueue();
         var split = title.LastIndexOf(" - ", StringComparison.Ordinal);
         var song = _songs.GetValueOrDefault(title)
@@ -112,6 +115,9 @@ internal sealed class NetEaseSource
 
     public bool Skip(bool next) => SendShortcut(next ? (ushort)0x27 : (ushort)0x25);
 
+    public bool HasPlayerWindow => _window != 0 && _playerId != 0 &&
+        GetWindowThreadProcessId(_window, out var owner) != 0 && owner == _playerId;
+
     internal NetEaseSong[] Upcoming(string currentId, bool wrap)
     {
         UpdateQueue();
@@ -130,11 +136,12 @@ internal sealed class NetEaseSource
 
     private bool SendShortcut(ushort key)
     {
-        if (_window == 0 || !IsWindow(_window)) return false;
+        if (!HasPlayerWindow) return false;
         const int probeId = 0x4750;
         const ushort control = 0x11;
         const ushort alt = 0x12;
         const int alreadyRegistered = 1409;
+        if (IsDown(0x10) || IsDown(0x5B) || IsDown(0x5C)) return false;
         if (RegisterHotKey(0, probeId, 0x0003, key))
         {
             UnregisterHotKey(0, probeId);
@@ -143,8 +150,8 @@ internal sealed class NetEaseSource
         if (Marshal.GetLastWin32Error() != alreadyRegistered) return false;
 
         var inputs = new List<Input>();
-        var holdControl = (GetAsyncKeyState(control) & 0x8000) != 0;
-        var holdAlt = (GetAsyncKeyState(alt) & 0x8000) != 0;
+        var holdControl = IsDown(control);
+        var holdAlt = IsDown(alt);
         if (!holdControl) inputs.Add(Key(control, false));
         if (!holdAlt) inputs.Add(Key(alt, false));
         inputs.Add(Key(key, false));
@@ -153,6 +160,8 @@ internal sealed class NetEaseSource
         if (!holdControl) inputs.Add(Key(control, true));
         return SendInput((uint)inputs.Count, inputs.ToArray(), Marshal.SizeOf<Input>()) == inputs.Count;
     }
+
+    private static bool IsDown(int key) => (GetAsyncKeyState(key) & 0x8000) != 0;
 
     private void UpdateQueue()
     {
@@ -324,10 +333,6 @@ internal sealed class NetEaseSource
         public uint Data, Flags, Time;
         public nint ExtraInfo;
     }
-
-    [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool IsWindow(nint window);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern nint FindWindowEx(nint parent, nint after, string className, string? caption);
