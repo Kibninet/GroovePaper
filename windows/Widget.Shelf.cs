@@ -275,8 +275,7 @@ public partial class Widget
         var selection = new ShelfSelection(tile, ShelfTiles.ItemContainerGenerator.ContainerFromItem(tile) as UIElement, _track);
         _shelfSelection = selection;
         var result = QueuePlayResult.Unavailable;
-        ShelfStatus.Text = "正在切歌…";
-        ShelfStatus.Visibility = Visibility.Visible;
+        ShelfStatus.Visibility = Visibility.Collapsed;
         try
         {
             try
@@ -300,10 +299,7 @@ public partial class Widget
                 for (var attempt = 0; attempt < 8 && _loading && _shelfSelection == selection; attempt++)
                     await Task.Delay(60);
                 if (_shelfSelection == selection && ShelfTrackArrived(selection, _track))
-                {
-                    ShelfStatus.Visibility = Visibility.Collapsed;
                     await PromoteShelfDiscAsync(selection);
-                }
             }
         }
         finally
