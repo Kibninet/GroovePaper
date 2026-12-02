@@ -1,15 +1,18 @@
 # 唱片小组件
 
+<img src="windows/Assets/GroovePaper-logo.png" width="88" alt="GroovePaper">
+
 ## Windows 10 / 11
 
 Windows x64 有两个下载包。升级时先从右键菜单退出旧版。
 
-- 轻量版 `GroovePaper-1.8.2-Windows-x64-Lite.zip`，解压后运行 `GroovePaper.exe`。使用系统已有的 [.NET 8 Windows Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/8.0)。
-- 独立版 `GroovePaper-1.8.2-Windows-x64.exe`，随包携带 .NET 和 WPF 运行库，双击即可运行。
+- 轻量版 `GroovePaper-1.8.3-Windows-x64-Lite.zip`，解压后运行 `GroovePaper.exe`。使用系统已有的 [.NET 8 Windows Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/8.0)。
+- 独立版 `GroovePaper-1.8.3-Windows-x64.exe`，随包携带 .NET 和 WPF 运行库，双击即可运行。
 
 两个版本均可在 [GitHub Releases](https://github.com/Kibninet/GroovePaper/releases) 下载。
 
 - 专辑封面铺满唱片外圈，中央小盘芯采用黑胶材质。
+- 右键菜单里的「开机自启」可让小组件随 Windows 登录启动。开关状态以系统的启动项为准；换了位置或升级后，会自动改成当前这份程序。
 - 拖到屏幕任一边缘松手，唱片会贴边，亚克力面板和投影渐隐。默认只留半张唱片和一行透明底的当前歌词。鼠标靠近唱片后，歌名、前后歌词、播放控件和本机次数会浮出。右键可隐藏歌词或关闭吸附。
 - 拖动右下角或按住 Ctrl 滚动鼠标滚轮可缩放，贴边时也能用滚轮。歌词字号随盘面同比缩放，歌词按屏幕可用空间排行。窗口边长支持 96–1440 个 Windows 逻辑像素，最大尺寸受当前屏幕可用空间限制。
 - 点击唱片或波形暂停，封面随即下滑。点击封面恢复播放。
@@ -34,9 +37,9 @@ Windows x64 有两个下载包。升级时先从右键菜单退出旧版。
 ## 源码构建
 
 ```powershell
-dotnet publish ./windows/GroovePaper.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o ./dist/windows-1.8.2
-dotnet publish ./windows/GroovePaper.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o ./dist/windows-1.8.2-lite
-Compress-Archive -Path ./dist/windows-1.8.2-lite/GroovePaper.exe -DestinationPath ./dist/GroovePaper-1.8.2-Windows-x64-Lite.zip -CompressionLevel Optimal
+dotnet publish ./windows/GroovePaper.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o ./dist/windows-1.8.3
+dotnet publish ./windows/GroovePaper.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o ./dist/windows-1.8.3-lite
+Compress-Archive -Path ./dist/windows-1.8.3-lite/GroovePaper.exe -DestinationPath ./dist/GroovePaper-1.8.3-Windows-x64-Lite.zip -CompressionLevel Optimal
 ```
 
 Windows 构建需要 .NET 8 SDK。字体许可见 `shared/IBM-Plex-OFL.txt`。

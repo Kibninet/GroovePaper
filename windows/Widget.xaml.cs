@@ -50,6 +50,7 @@ public partial class Widget : Window
         Loaded += Start;
         Closed += Stop;
         Restore();
+        SyncAutoStart();
         PrepareFeatures();
     }
 
@@ -334,6 +335,19 @@ public partial class Widget : Window
         SetSize(double.Parse((string)((MenuItem)sender).Tag, System.Globalization.CultureInfo.InvariantCulture));
 
     private void TogglePinned(object sender, RoutedEventArgs args) => Topmost = PinMenu.IsChecked;
+
+    private void ToggleAutoStart(object sender, RoutedEventArgs args)
+    {
+        var applied = AutoStartMenu.IsChecked ? AutoStart.Enable() : AutoStart.Disable();
+        AutoStartMenu.IsChecked = applied && AutoStart.IsEnabled;
+    }
+
+    private void SyncAutoStart()
+    {
+        // 换了位置或升级后仍指向旧 exe 时，改成当前这一份
+        if (AutoStart.IsEnabled && !AutoStart.PointsToCurrent) AutoStart.Enable();
+        AutoStartMenu.IsChecked = AutoStart.IsEnabled;
+    }
 
     private void CloseWidget(object sender, RoutedEventArgs args) => Close();
 

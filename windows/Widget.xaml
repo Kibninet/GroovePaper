@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:GroovePaper"
-        Title="唱片小组件" Width="320" Height="320" MinWidth="96" MinHeight="96"
+        Title="唱片小组件" Icon="Assets/GroovePaper.ico" Width="320" Height="320" MinWidth="96" MinHeight="96"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="Manual"
         UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal"
@@ -106,6 +106,7 @@
             <Separator />
             <MenuItem x:Name="SnapMenu" Header="屏幕边缘吸附" IsCheckable="True" IsChecked="True" Click="ToggleDocking" />
             <MenuItem x:Name="PinMenu" Header="始终置顶" IsCheckable="True" Click="TogglePinned" />
+            <MenuItem x:Name="AutoStartMenu" Header="开机自启" IsCheckable="True" Click="ToggleAutoStart" />
             <MenuItem Header="尺寸">
                 <MenuItem Header="96 px" Tag="96" Click="ApplySize" />
                 <MenuItem Header="240 px" Tag="240" Click="ApplySize" />
