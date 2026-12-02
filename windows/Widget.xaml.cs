@@ -112,7 +112,7 @@ public partial class Widget : Window
         AlbumMenu.ToolTip = next?.AlbumTitle.Length > 0 ? next.AlbumTitle : null;
         if (featureTrackChanged) FeatureTrackChanged();
         else if (catalogChanged && LyricsPopup.IsOpen && LyricsEnabled) RefreshLyrics();
-        if (_stage is ExchangeStage.None or ExchangeStage.Insert) SetTrackLabels();
+        if (_shelfSelection is null && (_stage is ExchangeStage.None or ExchangeStage.Insert)) SetTrackLabels();
         TransportButton.IsEnabled = DiscButton.IsEnabled = next is not null;
         EdgePrevious.IsEnabled = EdgePlay.IsEnabled = EdgeNext.IsEnabled = next is not null;
         var cover = next?.Paused == true;
@@ -141,7 +141,8 @@ public partial class Widget : Window
         var position = _track?.CurrentPosition() ?? TimeSpan.Zero;
         if (_requestedCover == true) position = _requestedPosition;
         ObserveFeatures(position);
-        if (_stage is ExchangeStage.Withdraw or ExchangeStage.WaitForArtwork) return;
+        if ((_shelfSelection is not null && _shelfMotion is null) ||
+            _stage is ExchangeStage.Withdraw or ExchangeStage.WaitForArtwork) return;
         var duration = _track?.Duration ?? TimeSpan.Zero;
         var elapsed = _track is { HasPosition: false } ? "−:−−" : RollingTime.Format(position);
         _elapsed.Set(elapsed, animate && SystemParameters.ClientAreaAnimation);

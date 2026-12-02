@@ -19,6 +19,12 @@ public partial class Widget
     private void ApplyArtwork(Track? next, bool changeRecord)
     {
         _nextArt = next?.Art;
+        if (_shelfSelection is not null)
+        {
+            if (_stage != ExchangeStage.None) EndExchange();
+            ShowArtwork(_nextArt);
+            return;
+        }
         if (next is null || !SystemParameters.ClientAreaAnimation)
         {
             EndExchange();
@@ -120,7 +126,8 @@ public partial class Widget
         _shownArt = art;
         var brush = art is null ? null : new ImageBrush(art) { Stretch = Stretch.UniformToFill };
         brush?.Freeze();
-        RecordArt.Fill = DockArt.Fill = ShelfCurrentArt.Fill = brush;
+        RecordArt.Fill = DockArt.Fill = brush;
+        if (_shelfSelection is null) ShelfCurrentArt.Fill = brush;
         CoverArt.Background = brush;
     }
 

@@ -464,6 +464,27 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <Canvas>
+                    <Grid x:Name="ShelfOutgoing" IsHitTestVisible="False" Visibility="Collapsed" Opacity="0"
+                          Width="{Binding Width, ElementName=ShelfLive}" Height="{Binding Height, ElementName=ShelfLive}">
+                        <Grid.RenderTransform><TranslateTransform x:Name="ShelfOutgoingTravel" /></Grid.RenderTransform>
+                        <Ellipse Fill="#56000000">
+                            <Ellipse.Effect><DropShadowEffect Color="#161517" BlurRadius="15" ShadowDepth="3" Opacity=".72" /></Ellipse.Effect>
+                        </Ellipse>
+                        <Viewbox>
+                            <Grid Width="344" Height="344" RenderTransformOrigin=".5,.5">
+                                <Grid.RenderTransform>
+                                    <TransformGroup>
+                                        <RotateTransform Angle="{Binding Angle, ElementName=Spin}" />
+                                        <RotateTransform x:Name="ShelfOutgoingPhase" />
+                                    </TransformGroup>
+                                </Grid.RenderTransform>
+                                <Ellipse Fill="{StaticResource RecordBase}" />
+                                <Ellipse x:Name="ShelfOutgoingArt" />
+                                <ContentControl Content="Vinyl" ContentTemplate="{StaticResource VinylDetails}"
+                                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                            </Grid>
+                        </Viewbox>
+                    </Grid>
                     <Grid x:Name="ShelfLive" Visibility="Collapsed">
                         <Grid.RenderTransform><TranslateTransform x:Name="ShelfLiveTravel" /></Grid.RenderTransform>
                         <Ellipse Fill="#56000000" IsHitTestVisible="False">
@@ -473,7 +494,12 @@
                                 ToolTip="播放 / 暂停" AutomationProperties.Name="播放 / 暂停">
                             <Viewbox Width="{Binding Width, ElementName=ShelfLive}" Height="{Binding Height, ElementName=ShelfLive}">
                                 <Grid Width="344" Height="344" RenderTransformOrigin=".5,.5">
-                                    <Grid.RenderTransform><RotateTransform x:Name="ShelfSpin" Angle="{Binding Angle, ElementName=Spin}" /></Grid.RenderTransform>
+                                    <Grid.RenderTransform>
+                                        <TransformGroup>
+                                            <RotateTransform x:Name="ShelfSpin" Angle="{Binding Angle, ElementName=Spin}" />
+                                            <RotateTransform x:Name="ShelfPhase" />
+                                        </TransformGroup>
+                                    </Grid.RenderTransform>
                                     <Ellipse Fill="{StaticResource RecordBase}" />
                                     <Ellipse x:Name="ShelfCurrentArt" />
                                     <ContentControl Content="Vinyl" ContentTemplate="{StaticResource VinylDetails}"

@@ -17,6 +17,8 @@ public partial class Widget
     private DockEdge _shownFanSide;
     private bool _fanShowsCurrent;
     private bool _queuePlaybackPending;
+    private ShelfSelection? _shelfSelection;
+    private TaskCompletionSource? _shelfMotion;
 
     private void ToggleShelf(object sender, RoutedEventArgs args)
     {
@@ -47,6 +49,8 @@ public partial class Widget
 
     private void ShelfClosed(object? sender, EventArgs args)
     {
+        FinishShelfSelection();
+        ShelfPhase.Angle = 0;
         ShiftShelfFace(DockEdge.None);
         ApplyLyricsVisibility();
     }
@@ -75,6 +79,7 @@ public partial class Widget
 
     private void RefreshShelf(bool animate = false, UpcomingTrack[]? entries = null)
     {
+        if (_shelfSelection is not null) FinishShelfSelection();
         var current = _track;
         _shelfEntries = entries ?? _media.GetUpcoming(current);
         var size = new Size(Width, Height);
@@ -267,29 +272,46 @@ public partial class Widget
             return;
         }
         _queuePlaybackPending = true;
+        var selection = new ShelfSelection(tile, ShelfTiles.ItemContainerGenerator.ContainerFromItem(tile) as UIElement, _track);
+        _shelfSelection = selection;
         var result = QueuePlayResult.Unavailable;
         ShelfStatus.Text = "正在切歌…";
         ShelfStatus.Visibility = Visibility.Visible;
         try
         {
-            if (tile.SkipControl)
-                result = await _media.SkipAsync(_track, !tile.PreviousControl);
-            else
-                result = await _media.TryPlayQueuedTrackAsync(_track, tile.Entry.SongId);
-        }
-        catch (COMException)
-        {
-        }
-        catch (TimeoutException)
-        {
-            result = QueuePlayResult.TimedOut;
+            try
+            {
+                result = tile.SkipControl
+                    ? await _media.SkipAsync(selection.Before, !tile.PreviousControl)
+                    : await _media.TryPlayQueuedTrackAsync(selection.Before, tile.Entry.SongId);
+            }
+            catch (COMException)
+            {
+            }
+            catch (TimeoutException)
+            {
+                result = QueuePlayResult.TimedOut;
+            }
+
+            if (_closed || !ShelfPopup.IsOpen) return;
+            await RefreshAsync();
+            if (result == QueuePlayResult.Played && SystemParameters.ClientAreaAnimation)
+            {
+                for (var attempt = 0; attempt < 8 && _loading && _shelfSelection == selection; attempt++)
+                    await Task.Delay(60);
+                if (_shelfSelection == selection && ShelfTrackArrived(selection, _track))
+                {
+                    ShelfStatus.Visibility = Visibility.Collapsed;
+                    await PromoteShelfDiscAsync(selection);
+                }
+            }
         }
         finally
         {
+            if (_shelfSelection == selection) FinishShelfSelection();
             _queuePlaybackPending = false;
+            if (!_closed) RefreshQueueIfChanged();
         }
-        if (_closed || !ShelfPopup.IsOpen) return;
-        await RefreshAsync();
         if (_closed || !ShelfPopup.IsOpen) return;
         ShelfStatus.Visibility = result == QueuePlayResult.Played ? Visibility.Collapsed : Visibility.Visible;
         if (result != QueuePlayResult.Played)
@@ -302,6 +324,106 @@ public partial class Widget
             };
         }
     }
+
+    private static bool ShelfTrackArrived(ShelfSelection selection, Track? current)
+    {
+        if (selection.Before is not { } before || current is null || current.SourceId != before.SourceId ||
+            !MediaSource.ConfirmedSkip(before, current, next: true)) return false;
+        var tile = selection.Tile;
+        if (tile.SkipControl) return true;
+        if (current.SourceId == MediaPlatform.NetEaseId && current.SongId.Length > 0)
+            return current.SongId == tile.Entry.SongId;
+        return TrackSignature.SameName(current.Title, tile.Entry.Title) &&
+            TrackSignature.SameName(current.Artist, tile.Entry.Artist);
+    }
+
+    private async Task PromoteShelfDiscAsync(ShelfSelection selection)
+    {
+        var tile = selection.Tile;
+        var front = _fanLayout.DiscAt(0);
+        var from = new Point(tile.X, tile.Y) - front;
+        var direction = FanVector(_fanLayout.Side);
+        var lift = new Vector(direction.Y == 0 ? 0 : -1, direction.X == 0 ? 0 : -1)
+            * Math.Min(8, tile.Diameter * .045);
+        var retreat = direction * (-tile.Diameter * .18) - lift * .6;
+
+        Canvas.SetLeft(ShelfOutgoing, front.X);
+        Canvas.SetTop(ShelfOutgoing, front.Y);
+        ShelfOutgoingArt.Fill = ShelfCurrentArt.Fill;
+        ShelfOutgoingPhase.Angle = ShelfPhase.Angle;
+        ShelfOutgoing.Visibility = Visibility.Visible;
+        if (selection.Container is { } original) original.Visibility = Visibility.Hidden;
+
+        ShelfCurrentArt.Fill = RecordArt.Fill ?? (tile.Cover?.ImageSource is not null ? tile.Cover : null);
+        ShelfPhase.Angle = -Math.IEEERemainder(ShelfSpin.Angle, 360);
+        ShelfLiveButton.IsHitTestVisible = false;
+
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _shelfMotion = done;
+        SetTrackLabels();
+        DrawTime(false);
+        var raised = from + lift + direction * Math.Min(5, tile.Diameter * .03);
+        var x = ShelfSlide(from.X, raised.X, lift.X * .18);
+        var y = ShelfSlide(from.Y, raised.Y, lift.Y * .18);
+        x.Completed += (_, _) => done.TrySetResult();
+        ShelfLiveTravel.BeginAnimation(TranslateTransform.XProperty, x);
+        ShelfLiveTravel.BeginAnimation(TranslateTransform.YProperty, y);
+        ShelfOutgoingTravel.BeginAnimation(TranslateTransform.XProperty, ShelfRetreat(retreat.X));
+        ShelfOutgoingTravel.BeginAnimation(TranslateTransform.YProperty, ShelfRetreat(retreat.Y));
+        var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(250))
+        {
+            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
+        };
+        ShelfOutgoing.BeginAnimation(OpacityProperty, fade);
+
+        try { await done.Task.WaitAsync(TimeSpan.FromMilliseconds(900)); }
+        catch (TimeoutException) { /* Reveal the confirmed track even if the animation clock did not finish. */ }
+    }
+
+    private static DoubleAnimationUsingKeyFrames ShelfSlide(double from, double raised, double settle)
+    {
+        var travel = new DoubleAnimationUsingKeyFrames();
+        travel.KeyFrames.Add(new DiscreteDoubleKeyFrame(from, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        travel.KeyFrames.Add(new EasingDoubleKeyFrame(raised, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(72)),
+            new SineEase { EasingMode = EasingMode.EaseOut }));
+        travel.KeyFrames.Add(new EasingDoubleKeyFrame(settle, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(310)),
+            new CubicEase { EasingMode = EasingMode.EaseInOut }));
+        travel.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(400)),
+            new QuadraticEase { EasingMode = EasingMode.EaseOut }));
+        return travel;
+    }
+
+    private static DoubleAnimation ShelfRetreat(double distance) => new(0, distance, TimeSpan.FromMilliseconds(270))
+    {
+        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+    };
+
+    private void FinishShelfSelection()
+    {
+        var selection = _shelfSelection;
+        _shelfSelection = null;
+        ShelfCurrentArt.Fill = RecordArt.Fill;
+        if (selection is not null)
+        {
+            SetTrackLabels();
+            DrawTime(false);
+        }
+        if (_shelfMotion is not { } motion) return;
+        _shelfMotion = null;
+        foreach (var travel in new[] { ShelfLiveTravel, ShelfOutgoingTravel })
+        {
+            travel.BeginAnimation(TranslateTransform.XProperty, null);
+            travel.BeginAnimation(TranslateTransform.YProperty, null);
+        }
+        ShelfOutgoing.Visibility = Visibility.Collapsed;
+        ShelfOutgoing.BeginAnimation(OpacityProperty, null);
+        ShelfOutgoingArt.Fill = null;
+        ShelfLiveButton.IsHitTestVisible = true;
+        if (selection?.Container is { } original) original.Visibility = Visibility.Visible;
+        motion.TrySetResult();
+    }
+
+    private sealed record ShelfSelection(ShelfTile Tile, UIElement? Container, Track? Before);
 
     internal readonly record struct FanLayout(DockEdge Side, Point Origin, Size Size, double Diameter, double Step, double Rise, int Count)
     {
