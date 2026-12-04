@@ -20,29 +20,39 @@
             <GradientStop Offset=".64" Color="#D4D6D8" />
             <GradientStop Offset="1" Color="#A6A9AC" />
         </LinearGradientBrush>
-        <LinearGradientBrush x:Key="VinylHub" StartPoint="0,1" EndPoint="1,0">
-            <GradientStop Color="#0A0B0E" />
-            <GradientStop Offset=".42" Color="#24262B" />
-            <GradientStop Offset=".64" Color="#121318" />
-            <GradientStop Offset=".81" Color="#292B30" />
-            <GradientStop Offset="1" Color="#0D0E11" />
-        </LinearGradientBrush>
         <Geometry x:Key="PreviousIcon">M12,2 L5,7 L12,12 Z M3,2 L4,2 L4,12 L3,12 Z</Geometry>
         <Geometry x:Key="NextIcon">M3,2 L10,7 L3,12 Z M11,2 L12,2 L12,12 L11,12 Z</Geometry>
         <Geometry x:Key="LyricsIcon">M1,3 L13,3 L13,4 L1,4 Z M1,6 L10,6 L10,7 L1,7 Z M1,9 L7,9 L7,10 L1,10 Z</Geometry>
-        <DataTemplate x:Key="VinylDetails">
+        <DataTemplate x:Key="OpticalDiscHub">
+            <Grid Width="90" Height="90" IsHitTestVisible="False">
+                <Ellipse Stroke="#E0DADC" StrokeThickness="1.35">
+                    <Ellipse.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#A5A6B1" Offset="0" />
+                            <GradientStop Color="#9C9EAA" Offset=".52" />
+                            <GradientStop Color="#9496A1" Offset="1" />
+                        </LinearGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Width="61" Height="61" Fill="#D2CDCF" Stroke="#CBC7CB" StrokeThickness=".8" />
+                <Ellipse Width="46" Height="46" Stroke="#E5E0E0" StrokeThickness="1.45">
+                    <Ellipse.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint=".8,1">
+                            <GradientStop Color="#BFBEBC" Offset="0" />
+                            <GradientStop Color="#B5B4B2" Offset="1" />
+                        </LinearGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="DiscDetails">
             <Grid>
                 <Ellipse Margin="12" Stroke="#2BFFFFFF" StrokeThickness="1" />
                 <Ellipse Margin="18" Stroke="#245E5C53" StrokeThickness="1" />
                 <Ellipse Margin="28" Stroke="#18FFFFFF" StrokeThickness="1" />
                 <Ellipse Margin="40" Stroke="#1AFFFFFF" StrokeThickness=".8" />
-                <Ellipse Width="76" Height="76" Fill="{StaticResource VinylHub}"
-                         Stroke="#8B3A3937" StrokeThickness="1.5" />
-                <Ellipse Width="65" Height="65" Stroke="#4AFFFFFF" StrokeThickness=".9" />
-                <Ellipse Width="56" Height="56" Stroke="#31FFFFFF" StrokeThickness=".8" />
-                <Ellipse Width="45" Height="45" Stroke="#3DFFFFFF" StrokeThickness=".8" />
-                <Ellipse Width="34" Height="34" Stroke="#24FFFFFF" StrokeThickness=".7" />
-                <Ellipse Width="11" Height="11" Fill="#0C0C0D" Stroke="#624A4842" StrokeThickness="1" />
+                <ContentControl Content="Hub" ContentTemplate="{StaticResource OpticalDiscHub}"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Grid>
         </DataTemplate>
         <Style x:Key="BareButton" TargetType="Button">
@@ -175,7 +185,7 @@
                                     </LinearGradientBrush>
                                 </Ellipse.Fill>
                             </Ellipse>
-                            <ContentControl Content="Vinyl" ContentTemplate="{StaticResource VinylDetails}"
+                            <ContentControl Content="Disc" ContentTemplate="{StaticResource DiscDetails}"
                                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
                         </Grid>
                     </Canvas>
@@ -283,8 +293,8 @@
                     <Ellipse Width="223" Height="223" Stroke="#B2B5B7" StrokeThickness="1.6" />
                     <Ellipse Width="180" Height="180" Stroke="#AAAEB0" StrokeThickness="1.6" />
                     <Ellipse Width="137" Height="137" Stroke="#B9BBBD" StrokeThickness="1.6" />
-                    <Ellipse Width="58" Height="58" Fill="#EEEDEC" />
-                    <Ellipse Width="13" Height="13" Fill="#777A7C" />
+                    <ContentControl Content="Hub" ContentTemplate="{StaticResource OpticalDiscHub}"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     <Border x:Name="CoverArt" />
                   </Grid>
                     <Button Style="{StaticResource BareButton}" ToolTip="点击恢复播放，朝屏幕边缘拖动切到下一首" Click="TogglePlayback"
@@ -305,7 +315,7 @@
                         <Grid.RenderTransform><RotateTransform Angle="{Binding Angle, ElementName=Spin}" /></Grid.RenderTransform>
                         <Ellipse Fill="{StaticResource RecordBase}" />
                         <Ellipse x:Name="DockArt" />
-                        <ContentControl Content="Vinyl" ContentTemplate="{StaticResource VinylDetails}"
+                        <ContentControl Content="Disc" ContentTemplate="{StaticResource DiscDetails}"
                                         HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
                     </Grid>
                     <Button Style="{StaticResource BareButton}" Click="TogglePlayback"
@@ -433,33 +443,26 @@
                                         <Grid Width="344" Height="344">
                                             <Ellipse Fill="{StaticResource RecordBase}" />
                                             <Ellipse Fill="{Binding Cover}" />
-                                            <ContentControl Content="Vinyl" ContentTemplate="{StaticResource VinylDetails}"
+                                            <ContentControl Content="Disc" ContentTemplate="{StaticResource DiscDetails}"
                                                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
-                                            <Border Width="76" Height="76" CornerRadius="38" Background="{StaticResource VinylHub}">
-                                                <Border.Style>
-                                                    <Style TargetType="Border">
+                                            <Path Fill="#37383D" Width="22" Height="22" Stretch="Uniform"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  IsHitTestVisible="False">
+                                                <Path.Style>
+                                                    <Style TargetType="Path">
+                                                        <Setter Property="Data" Value="{StaticResource NextIcon}" />
                                                         <Setter Property="Visibility" Value="Collapsed" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding SkipControl}" Value="True">
                                                                 <Setter Property="Visibility" Value="Visible" />
                                                             </DataTrigger>
+                                                            <DataTrigger Binding="{Binding PreviousControl}" Value="True">
+                                                                <Setter Property="Data" Value="{StaticResource PreviousIcon}" />
+                                                            </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
-                                                </Border.Style>
-                                                <Path Fill="#F3F1ED" Width="22" Height="22" Stretch="Uniform"
-                                                      HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                    <Path.Style>
-                                                        <Style TargetType="Path">
-                                                            <Setter Property="Data" Value="{StaticResource NextIcon}" />
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding PreviousControl}" Value="True">
-                                                                    <Setter Property="Data" Value="{StaticResource PreviousIcon}" />
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Path.Style>
-                                                </Path>
-                                            </Border>
+                                                </Path.Style>
+                                            </Path>
                                         </Grid>
                                     </Viewbox>
                                 </Button>
@@ -484,7 +487,7 @@
                                 </Grid.RenderTransform>
                                 <Ellipse Fill="{StaticResource RecordBase}" />
                                 <Ellipse x:Name="ShelfOutgoingArt" />
-                                <ContentControl Content="Vinyl" ContentTemplate="{StaticResource VinylDetails}"
+                                <ContentControl Content="Disc" ContentTemplate="{StaticResource DiscDetails}"
                                                 HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
                             </Grid>
                         </Viewbox>
@@ -506,7 +509,7 @@
                                     </Grid.RenderTransform>
                                     <Ellipse Fill="{StaticResource RecordBase}" />
                                     <Ellipse x:Name="ShelfCurrentArt" />
-                                    <ContentControl Content="Vinyl" ContentTemplate="{StaticResource VinylDetails}"
+                                    <ContentControl Content="Disc" ContentTemplate="{StaticResource DiscDetails}"
                                                     HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
                                 </Grid>
                             </Viewbox>
