@@ -6,13 +6,15 @@
 
 Windows x64 有两个下载包。升级时先从右键菜单退出旧版，再用新包里的程序覆盖原来的 `GroovePaper.exe`。保留原路径和文件名，任务栏快捷方式和开机自启可以继续使用。
 
-- 轻量版 `GroovePaper-1.8.10-Windows-x64-Lite.zip`，解压后运行 `GroovePaper.exe`。使用系统已有的 [.NET 8 Windows Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/8.0)。
-- 独立版 `GroovePaper-1.8.10-Windows-x64.exe`，随包携带 .NET 和 WPF 运行库，双击即可运行。覆盖安装时把下载的文件改名为 `GroovePaper.exe`。
+- 轻量版 `GroovePaper-1.9.0-Windows-x64-Lite.zip`，解压后运行 `GroovePaper.exe`。使用系统已有的 [.NET 8 Windows Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/8.0)。
+- 独立版 `GroovePaper-1.9.0-Windows-x64.exe`，随包携带 .NET 和 WPF 运行库，双击即可运行。覆盖安装时把下载的文件改名为 `GroovePaper.exe`。
 
 已发布版本可在 [GitHub Releases](https://github.com/Kibninet/GroovePaper/releases) 下载。
 
 - 专辑封面铺满唱片外圈，银灰同心环保留中心孔和孔沿阴影，贴边时可透出桌面。
 - 右键菜单里的「开机自启」可让小组件随 Windows 登录启动。开关状态以系统的启动项为准；换了位置或升级后，会自动改成当前这份程序。
+- 手动启动和开机自启都从 320 个 Windows 逻辑像素开始。玻璃 Logo 开场使用 [Glass Reveal](https://glass.lr-luorui.cn/) 为 GroovePaper 的 Logo 导出的动画，接着展开播放器。Windows 关闭动画效果时直接显示播放器。
+- 亚克力板随 Windows 应用浅色或深色模式和强调色变化。右键「亚克力颜色」可指定并保存面板颜色，开场 Logo 使用相应的互补色。
 - 拖到屏幕任一边缘松手，唱片会贴边，亚克力面板和投影渐隐。默认只留半张唱片和一行透明底的当前歌词。鼠标靠近唱片后，歌名、前后歌词、播放控件和本机次数会浮出。右键可隐藏歌词或关闭吸附。
 - 贴边后，右键选「贴边歌词位置 → 拖动调整」，拖住歌词上方的「拖动歌词」，松手即保存。四条边分别记住位置。菜单中的「恢复默认」只重置当前边，歌词会回到唱片旁。
 - 拖动右下角或按住 Ctrl 滚动鼠标滚轮可缩放，贴边时也能用滚轮。歌词字号随盘面同比缩放，歌词按屏幕可用空间排行。窗口边长支持 96–1440 个 Windows 逻辑像素，最大尺寸受当前屏幕可用空间限制。
@@ -34,14 +36,14 @@ Windows x64 有两个下载包。升级时先从右键菜单退出旧版，再�
 
 切歌优先调用当前播放器的系统媒体会话，确认曲目更新后才算完成。网易云没有系统媒体会话或会话拒绝切歌时，可以使用它的默认全局快捷键 `Ctrl+Alt+←/→`。快捷键需要在网易云设置中启用，切歌时可把网易云留在后台。没有系统媒体会话时，播放和暂停使用网易云的 `Ctrl+Alt+P`。
 
-完整卡片使用白色亚克力、柔和投影和 IBM Plex Mono 字体。暂停时封面从圆弧展开到整个卡片，恢复播放时收回。
+完整卡片使用亚克力、柔和投影和 IBM Plex Mono 字体。暂停时封面从圆弧展开到整个卡片，恢复播放时收回。
 
 ## 源码构建
 
 ```powershell
 dotnet publish ./windows/GroovePaper.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o ./dist/windows-release
 dotnet publish ./windows/GroovePaper.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o ./dist/windows-release-lite
-Compress-Archive -Path ./dist/windows-release-lite/GroovePaper.exe -DestinationPath ./dist/GroovePaper-1.8.10-Windows-x64-Lite.zip -CompressionLevel Optimal
+Compress-Archive -Path ./dist/windows-release-lite/GroovePaper.exe -DestinationPath ./dist/GroovePaper-1.9.0-Windows-x64-Lite.zip -CompressionLevel Optimal
 ```
 
 Windows 构建需要 .NET 8 SDK。字体许可见 `shared/IBM-Plex-OFL.txt`。

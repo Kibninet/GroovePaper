@@ -90,7 +90,12 @@ public partial class Widget
 
     private void MediaKeys(object sender, KeyEventArgs args)
     {
-        if (args.Key == Key.Escape && _editingEdgeLyrics)
+        if (args.Key == Key.Escape && _launchIntro is not null)
+        {
+            EndLaunchIntro();
+            args.Handled = true;
+        }
+        else if (args.Key == Key.Escape && _editingEdgeLyrics)
         {
             SetEdgeLyricEditing(false);
             args.Handled = true;
@@ -132,7 +137,8 @@ public partial class Widget
     private void ApplyLyricsVisibility()
     {
         var enabled = LyricsEnabled;
-        var open = !_closed && !ShelfPopup.IsOpen && (enabled || (_dock != DockEdge.None && _edgeRevealed));
+        var open = !_closed && _launchIntro is null && !ShelfPopup.IsOpen &&
+            (enabled || (_dock != DockEdge.None && _edgeRevealed));
         EdgeRoll.Visibility = _edgeLyricsEnabled ? Visibility.Visible : Visibility.Hidden;
         if (!enabled) _lyricRequest?.Cancel();
         if (open != LyricsPopup.IsOpen)

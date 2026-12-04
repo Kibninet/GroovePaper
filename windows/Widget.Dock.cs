@@ -220,10 +220,10 @@ public partial class Widget
         }
     }
 
-    private void ApplyDockOnLoad()
+    private void ApplyDockOnLoad(bool animate = false)
     {
         if (SnapMenu.IsChecked && _restoreDock != DockEdge.None)
-            SetDock(ScreenWorkArea.Snap(this, _restoreDock), false);
+            SetDock(ScreenWorkArea.Snap(this, _restoreDock), animate);
     }
 
     private void ReattachAfterSizeChange()

@@ -56,8 +56,9 @@ public partial class Widget : Window
 
     private async void Start(object sender, RoutedEventArgs args)
     {
+        StartAppearance();
         UpdateFace(false);
-        ApplyDockOnLoad();
+        if (!BeginLaunchIntro()) ApplyDockOnLoad();
         _poll.Start();
         _clock.Start();
         await RefreshAsync();
@@ -124,7 +125,7 @@ public partial class Widget : Window
             else
                 cover = requested;
         }
-        SetFace(cover, sameTrack);
+        SetFace(cover, sameTrack && _launchIntro is null);
         DrawTime(!fresh);
     }
 
@@ -354,6 +355,7 @@ public partial class Widget : Window
 
     private void Restore()
     {
+        SetSize(320);
         var work = SystemParameters.WorkArea;
         Left = work.Right - Width - 32;
         Top = work.Bottom - Height - 32;
@@ -361,7 +363,6 @@ public partial class Widget : Window
         {
             var settings = JsonSerializer.Deserialize<Settings>(File.ReadAllText(SettingsPath));
             if (settings is null) return;
-            SetSize(settings.Size);
             var minX = SystemParameters.VirtualScreenLeft;
             var minY = SystemParameters.VirtualScreenTop;
             var maxX = minX + SystemParameters.VirtualScreenWidth;
@@ -373,7 +374,8 @@ public partial class Widget : Window
             _restoreDock = settings.Edge;
             _edgeLyricsEnabled = settings.EdgeLyrics;
             RestoreEdgeLyricPositions(settings.EdgeLyricPositions);
-            ApplyLyricColor(ParseLyricColor(settings.LyricColor));
+            ApplyLyricColor(ParseSavedColor(settings.LyricColor));
+            _paperColor = ParseSavedColor(settings.PaperColor);
             _media.PreferredSource = settings.Source ?? "";
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
@@ -384,6 +386,8 @@ public partial class Widget : Window
     private void Stop(object? sender, EventArgs args)
     {
         _closed = true;
+        EndLaunchIntro();
+        StopAppearance();
         _poll.Stop();
         _clock.Stop();
         StopCatalog();
@@ -407,7 +411,7 @@ public partial class Widget : Window
             Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
             File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new Settings(
                 Width, Left, Top, Topmost, SnapMenu.IsChecked, _dock, _edgeLyricsEnabled, _media.PreferredSource,
-                _edgeLyricPositions, _lyricColor is { } color ? $"#{color.R:X2}{color.G:X2}{color.B:X2}" : null)));
+                _edgeLyricPositions, SaveColor(_lyricColor), SaveColor(_paperColor))));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -418,5 +422,5 @@ public partial class Widget : Window
                                    bool SnapEnabled = true, DockEdge Edge = DockEdge.None,
                                    bool EdgeLyrics = true, string? Source = null,
                                    Dictionary<DockEdge, EdgeLyricPosition>? EdgeLyricPositions = null,
-                                   string? LyricColor = null);
+                                   string? LyricColor = null, string? PaperColor = null);
 }

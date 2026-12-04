@@ -19,7 +19,7 @@ public partial class Widget
     private void ApplyArtwork(Track? next, bool changeRecord)
     {
         _nextArt = next?.Art;
-        if (_shelfSelection is not null)
+        if (_shelfSelection is not null || _launchIntro is not null)
         {
             if (_stage != ExchangeStage.None) EndExchange();
             ShowArtwork(_nextArt);

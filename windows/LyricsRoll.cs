@@ -21,9 +21,11 @@ public sealed class LyricsRoll : FrameworkElement
     private TextAlignment _alignment = TextAlignment.Center;
     private Rect _currentLineBounds = Rect.Empty;
     private Color? _textColor;
+    private Color _paperInk = Color.FromRgb(37, 37, 37);
+    private Color _paperSecondary = Color.FromRgb(114, 115, 113);
 
     public bool EdgeStyle { get; set; }
-    internal Color HighlightColor => _textColor ?? (EdgeStyle ? Colors.White : Color.FromRgb(37, 37, 37));
+    internal Color HighlightColor => _textColor ?? (EdgeStyle ? Colors.White : _paperInk);
     private double Progress => (double)GetValue(ProgressProperty);
     private double NeighborOpacity => EdgeStyle ? (double)GetValue(NeighborOpacityProperty) : 1;
 
@@ -60,6 +62,13 @@ public sealed class LyricsRoll : FrameworkElement
     {
         if (_textColor == color) return;
         _textColor = color;
+        InvalidateVisual();
+    }
+
+    internal void SetPaperColors(Color ink, Color secondary)
+    {
+        _paperInk = ink;
+        _paperSecondary = secondary;
         InvalidateVisual();
     }
 
@@ -120,7 +129,7 @@ public sealed class LyricsRoll : FrameworkElement
         var highlight = HighlightColor;
         var foreground = _textColor is { } custom
             ? Color.FromArgb(170, custom.R, custom.G, custom.B)
-            : EdgeStyle ? Color.FromArgb(221, 244, 242, 234) : Color.FromRgb(114, 115, 113);
+            : EdgeStyle ? Color.FromArgb(221, 244, 242, 234) : _paperSecondary;
         var ink = new SolidColorBrush(Color.FromArgb(
             (byte)(Mix(foreground.A, highlight.A, emphasis) * opacity),
             (byte)Mix(foreground.R, highlight.R, emphasis),

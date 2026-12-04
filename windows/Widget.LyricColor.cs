@@ -8,13 +8,20 @@ namespace GroovePaper;
 
 public partial class Widget
 {
-    private readonly int[] _customLyricPalette = Enumerable.Repeat(0x00FFFFFF, 16).ToArray();
+    private readonly int[] _customColorPalette = Enumerable.Repeat(0x00FFFFFF, 16).ToArray();
     private Color? _lyricColor;
 
     private void PickLyricColor(object sender, RoutedEventArgs args)
     {
         var initial = (_dock == DockEdge.None ? PaperRoll : EdgeRoll).HighlightColor;
-        var palette = GCHandle.Alloc(_customLyricPalette, GCHandleType.Pinned);
+        if (PickColor(initial) is not { } color) return;
+        ApplyLyricColor(color);
+        SaveSettings();
+    }
+
+    private Color? PickColor(Color initial)
+    {
+        var palette = GCHandle.Alloc(_customColorPalette, GCHandleType.Pinned);
         try
         {
             var options = new NativeColorDialog
@@ -25,10 +32,9 @@ public partial class Widget
                 CustomColors = palette.AddrOfPinnedObject(),
                 Flags = UseSelectedColor | ExpandCustomControls
             };
-            if (!ChooseColor(ref options)) return;
-            ApplyLyricColor(Color.FromRgb((byte)options.Selected, (byte)(options.Selected >> 8),
-                (byte)(options.Selected >> 16)));
-            SaveSettings();
+            return ChooseColor(ref options)
+                ? Color.FromRgb((byte)options.Selected, (byte)(options.Selected >> 8), (byte)(options.Selected >> 16))
+                : null;
         }
         finally
         {
@@ -50,7 +56,9 @@ public partial class Widget
         ResetLyricColorMenu.IsEnabled = color.HasValue;
     }
 
-    private static Color? ParseLyricColor(string? value)
+    private static string? SaveColor(Color? color) => color is { } rgb ? $"#{rgb.R:X2}{rgb.G:X2}{rgb.B:X2}" : null;
+
+    private static Color? ParseSavedColor(string? value)
     {
         if (value is not { Length: 7 } || value[0] != '#' ||
             !uint.TryParse(value.AsSpan(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var rgb))

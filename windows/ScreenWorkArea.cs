@@ -62,6 +62,21 @@ internal static class ScreenWorkArea
             : Rect.Empty;
     }
 
+    public static Rect DeviceMonitorBounds(Window window)
+    {
+        var handle = new WindowInteropHelper(window).Handle;
+        return handle != 0 && TryMonitor(handle, out var monitor)
+            ? new Rect(new Point(monitor.Bounds.Left, monitor.Bounds.Top), new Point(monitor.Bounds.Right, monitor.Bounds.Bottom))
+            : Rect.Empty;
+    }
+
+    public static bool PlaceOverlay(Window window, Rect bounds)
+    {
+        var handle = new WindowInteropHelper(window).Handle;
+        return handle != 0 && SetWindowPos(handle, 0, (int)bounds.X, (int)bounds.Y,
+            (int)bounds.Width, (int)bounds.Height, 0x0014);
+    }
+
     public static (DockEdge Edge, double Room) DiscGesture(Window window, DockEdge dock, Point start)
     {
         var handle = new WindowInteropHelper(window).Handle;

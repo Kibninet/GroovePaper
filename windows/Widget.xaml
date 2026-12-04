@@ -9,7 +9,7 @@
         MouseLeftButtonDown="MoveWidget" PreviewKeyDown="MediaKeys" PreviewMouseWheel="ResizeWithWheel">
     <Window.Resources>
         <FontFamily x:Key="Mono">./Fonts/#IBM Plex Mono</FontFamily>
-        <LinearGradientBrush x:Key="Paper" StartPoint="0,0" EndPoint=".7,1">
+        <LinearGradientBrush x:Key="MenuPaper" StartPoint="0,0" EndPoint=".7,1">
             <GradientStop Color="#E9FFFEFC" />
             <GradientStop Offset=".43" Color="#EAEFEFED" />
             <GradientStop Offset="1" Color="#EAE6E6E5" />
@@ -119,7 +119,7 @@
         <ContextMenu FontFamily="{StaticResource Mono}" Foreground="#252525">
             <ContextMenu.Template>
                 <ControlTemplate TargetType="ContextMenu">
-                    <Border CornerRadius="12" Padding="4" Margin="6" Background="{StaticResource Paper}"
+                    <Border CornerRadius="12" Padding="4" Margin="6" Background="{StaticResource MenuPaper}"
                             BorderBrush="#80FFFFFF" BorderThickness="1">
                         <Border.Effect><DropShadowEffect Color="#252220" BlurRadius="14" ShadowDepth="3" Opacity=".23" /></Border.Effect>
                         <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
@@ -145,6 +145,10 @@
             <MenuItem Header="打开本地 LRC…" Click="OpenLyricsFile" />
             <MenuItem x:Name="ListenMenu" Header="本机收听 0 次" IsEnabled="False" />
             <Separator />
+            <MenuItem Header="亚克力颜色">
+                <MenuItem x:Name="FollowAppearanceMenu" Header="跟随系统" IsCheckable="True" Click="FollowSystemAppearance" />
+                <MenuItem Header="自定义…" Click="PickPaperColor" />
+            </MenuItem>
             <MenuItem x:Name="SnapMenu" Header="屏幕边缘吸附" IsCheckable="True" IsChecked="True" Click="ToggleDocking" />
             <MenuItem x:Name="PinMenu" Header="始终置顶" IsCheckable="True" Click="TogglePinned" />
             <MenuItem x:Name="AutoStartMenu" Header="开机自启" IsCheckable="True" Click="ToggleAutoStart" />
@@ -164,14 +168,14 @@
       <Grid x:Name="CardLayer" Margin="12">
         <Viewbox Stretch="Uniform">
             <Grid Width="360" Height="360">
-                    <Border CornerRadius="53" BorderThickness="1" BorderBrush="#78FFFFFF" Background="{StaticResource Paper}">
+                    <Border CornerRadius="53" BorderThickness="1" BorderBrush="#78FFFFFF" Background="{DynamicResource Paper}">
                         <Border.Effect>
                             <DropShadowEffect Color="#252220" BlurRadius="18" Direction="270" ShadowDepth="4" Opacity=".25" />
                         </Border.Effect>
                         <Border Margin="1" CornerRadius="52" IsHitTestVisible="False">
                             <Border.Background>
                                 <RadialGradientBrush Center=".08,0" GradientOrigin=".0,0" RadiusX=".86" RadiusY=".91">
-                                    <GradientStop Color="#38FFFFFF" />
+                                    <GradientStop Color="{DynamicResource PanelGlint}" />
                                     <GradientStop Offset=".82" Color="#00FFFFFF" />
                                 </RadialGradientBrush>
                             </Border.Background>
@@ -181,6 +185,7 @@
                     <Grid.Clip><RectangleGeometry Rect="0,0,360,360" RadiusX="53" RadiusY="53" /></Grid.Clip>
                 <Grid x:Name="RecordFace">
                     <Grid x:Name="CardDisc" Height="206" VerticalAlignment="Top">
+                    <Grid.RenderTransform><TranslateTransform x:Name="LaunchDiscTravel" /></Grid.RenderTransform>
                     <Border x:Name="DiscShadow" VerticalAlignment="Top" Width="336" Height="44" Margin="0,153,0,0" IsHitTestVisible="False">
                         <Border.RenderTransform><TranslateTransform x:Name="ShadowTravel" /></Border.RenderTransform>
                         <Border.Background>
@@ -231,46 +236,46 @@
                         <Button x:Name="PreviousButton" Style="{StaticResource QuietButton}" Width="29" Height="26"
                                 HorizontalAlignment="Center" Margin="0,0,76,0" Click="PreviousTrack"
                                 ToolTip="上一首" AutomationProperties.Name="上一首">
-                            <Path Data="{StaticResource PreviousIcon}" Fill="#393A38" />
+                            <Path Data="{StaticResource PreviousIcon}" Fill="{DynamicResource PanelInk}" />
                         </Button>
                         <Button x:Name="TransportButton" Style="{StaticResource BareButton}" Height="29" Width="41"
                                 HorizontalAlignment="Center" Click="TogglePlayback" ToolTip="播放 / 暂停"
                                 AutomationProperties.Name="播放 / 暂停">
                             <StackPanel Orientation="Horizontal" Height="17" VerticalAlignment="Center">
-                                <Rectangle x:Name="BarOne" Width="2" Height="6" Fill="#606160" RadiusX="1" RadiusY="1" />
-                                <Rectangle x:Name="BarTwo" Width="2" Height="12" Margin="4,0,0,0" Fill="#3A3B3B" RadiusX="1" RadiusY="1" />
-                                <Rectangle x:Name="BarThree" Width="2" Height="8" Margin="4,0,0,0" Fill="#606160" RadiusX="1" RadiusY="1" />
-                                <Rectangle x:Name="BarFour" Width="2" Height="4" Margin="4,0,0,0" Fill="#777877" RadiusX="1" RadiusY="1" />
+                                <Rectangle x:Name="BarOne" Width="2" Height="6" Fill="{DynamicResource PanelSecondary}" RadiusX="1" RadiusY="1" />
+                                <Rectangle x:Name="BarTwo" Width="2" Height="12" Margin="4,0,0,0" Fill="{DynamicResource PanelInk}" RadiusX="1" RadiusY="1" />
+                                <Rectangle x:Name="BarThree" Width="2" Height="8" Margin="4,0,0,0" Fill="{DynamicResource PanelSecondary}" RadiusX="1" RadiusY="1" />
+                                <Rectangle x:Name="BarFour" Width="2" Height="4" Margin="4,0,0,0" Fill="{DynamicResource PanelSecondary}" RadiusX="1" RadiusY="1" />
                             </StackPanel>
                         </Button>
                         <Button x:Name="NextButton" Style="{StaticResource QuietButton}" Width="29" Height="26"
                                 HorizontalAlignment="Center" Margin="76,0,0,0" Click="NextTrack"
                                 ToolTip="下一首" AutomationProperties.Name="下一首">
-                            <Path Data="{StaticResource NextIcon}" Fill="#393A38" />
+                            <Path Data="{StaticResource NextIcon}" Fill="{DynamicResource PanelInk}" />
                         </Button>
                         <Button Style="{StaticResource QuietButton}" Width="27" Height="26" HorizontalAlignment="Right"
                                 Click="ToggleLyrics" ToolTip="歌词" AutomationProperties.Name="歌词">
-                            <Path Data="{StaticResource LyricsIcon}" Fill="#555653" />
+                            <Path Data="{StaticResource LyricsIcon}" Fill="{DynamicResource PanelSecondary}" />
                         </Button>
                         </Grid>
                         <TextBlock x:Name="ArtistLabel" Margin="0,10,0,0" Text="系统媒体"
-                                   TextAlignment="Center" FontSize="14" Foreground="#666765"
+                                   TextAlignment="Center" FontSize="14" Foreground="{DynamicResource PanelSecondary}"
                                    TextTrimming="CharacterEllipsis" />
                         <Button Style="{StaticResource ShelfButton}" Margin="0,5,0,0" HorizontalAlignment="Center"
                                 Click="ToggleShelf" ToolTip="展开播放队列" AutomationProperties.Name="展开播放队列">
                             <TextBlock x:Name="TitleLabel" Text="等待播放" MaxWidth="308"
-                                       TextAlignment="Center" FontSize="17" FontWeight="Medium" Foreground="#252525"
+                                       TextAlignment="Center" FontSize="17" FontWeight="Medium" Foreground="{DynamicResource PanelInk}"
                                        TextTrimming="CharacterEllipsis" />
                         </Button>
-                        <Grid Width="44" Height="2" Background="#43252525" Margin="0,10,0,2">
-                            <Border x:Name="ProgressFill" Background="#747575" Width="0" HorizontalAlignment="Left" />
+                        <Grid Width="44" Height="2" Background="{DynamicResource PanelLine}" Margin="0,10,0,2">
+                            <Border x:Name="ProgressFill" Background="{DynamicResource PanelSecondary}" Width="0" HorizontalAlignment="Left" />
                         </Grid>
                         <StackPanel Margin="0,2,0,0" Orientation="Horizontal" HorizontalAlignment="Center"
                                     Height="24" TextBlock.FontSize="16" TextBlock.FontWeight="Medium"
-                                    TextBlock.Foreground="#252525">
+                                    TextBlock.Foreground="{DynamicResource PanelInk}">
                             <ContentControl x:Name="ElapsedHost" VerticalAlignment="Center" />
                             <TextBlock x:Name="DurationLabel" Text=" / −:−−" VerticalAlignment="Center"
-                                       xml:space="preserve" Foreground="#737472" FontWeight="Normal" />
+                                       xml:space="preserve" Foreground="{DynamicResource PanelSecondary}" FontWeight="Normal" />
                         </StackPanel>
                     </StackPanel>
                     <StackPanel x:Name="ShelfSpine" Width="278" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -283,21 +288,22 @@
                             </TransformGroup>
                         </StackPanel.RenderTransform>
                         <TextBlock Text="{Binding Text, ElementName=ArtistLabel}" TextAlignment="Center"
-                                   FontSize="13" Foreground="#666765" TextTrimming="CharacterEllipsis" />
+                                   FontSize="13" Foreground="{DynamicResource PanelSecondary}" TextTrimming="CharacterEllipsis" />
                         <Button Style="{StaticResource ShelfButton}" Click="ToggleShelf" ToolTip="收起播放队列"
                                 HorizontalAlignment="Center" Margin="0,5,0,5">
                             <TextBlock Text="{Binding Text, ElementName=TitleLabel}" MaxWidth="278" TextAlignment="Center"
-                                       FontSize="20" FontWeight="Medium" Foreground="#252525" TextTrimming="CharacterEllipsis" />
+                                       FontSize="20" FontWeight="Medium" Foreground="{DynamicResource PanelInk}" TextTrimming="CharacterEllipsis" />
                         </Button>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Height="22"
-                                    TextBlock.FontSize="14" TextBlock.Foreground="#252525">
+                                    TextBlock.FontSize="14" TextBlock.Foreground="{DynamicResource PanelInk}">
                             <ContentControl x:Name="SpineElapsedHost" VerticalAlignment="Center" />
                             <TextBlock Text="{Binding Text, ElementName=DurationLabel}" VerticalAlignment="Center"
-                                       Foreground="#737472" />
+                                       Foreground="{DynamicResource PanelSecondary}" />
                         </StackPanel>
                     </StackPanel>
                 </Grid>
                 <Grid x:Name="CoverFace" Visibility="Collapsed" IsHitTestVisible="False">
+                  <Grid.RenderTransform><TranslateTransform x:Name="LaunchCoverTravel" /></Grid.RenderTransform>
                   <Grid x:Name="CoverVisual">
                     <Grid.RenderTransform>
                         <TransformGroup>
@@ -357,7 +363,7 @@
             <Thumb.Template>
                 <ControlTemplate TargetType="Thumb">
                     <Grid Background="Transparent">
-                        <Path Data="M 1,9 L 9,1 M 5,10 L 10,5" Stroke="#A4565757" StrokeThickness="1.3"
+                        <Path Data="M 1,9 L 9,1 M 5,10 L 10,5" Stroke="{DynamicResource PanelSecondary}" StrokeThickness="1.3"
                               HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Grid>
                 </ControlTemplate>
@@ -367,7 +373,7 @@
                PlacementTarget="{Binding ElementName=WidgetHost}" Opened="LyricsOpened" Closed="LyricsClosed">
           <Grid>
             <Border x:Name="PaperLyrics" Margin="12" Width="302" CornerRadius="22" BorderBrush="#90FFFFFF" BorderThickness="1"
-                    Background="{StaticResource Paper}" PreviewKeyDown="MediaKeys"
+                    Background="{DynamicResource Paper}" PreviewKeyDown="MediaKeys"
                     TextBlock.FontFamily="{StaticResource Mono}">
                 <Border.LayoutTransform><ScaleTransform x:Name="PaperLyricsScale" /></Border.LayoutTransform>
                 <Border.Effect><DropShadowEffect Color="#252220" BlurRadius="18" ShadowDepth="4" Opacity=".25" /></Border.Effect>
@@ -376,18 +382,18 @@
                         <RowDefinition Height="26" /><RowDefinition Height="*" /><RowDefinition Height="23" />
                     </Grid.RowDefinitions>
                     <TextBlock x:Name="LyricsTitle" VerticalAlignment="Center" Margin="0,0,24,0"
-                               FontSize="11" Foreground="#666765" TextTrimming="CharacterEllipsis" />
+                               FontSize="11" Foreground="{DynamicResource PanelSecondary}" TextTrimming="CharacterEllipsis" />
                     <Button Grid.Row="0" Style="{StaticResource BareButton}" Width="24" Height="24"
                             HorizontalAlignment="Right" Click="ToggleLyrics" ToolTip="关闭歌词" AutomationProperties.Name="关闭歌词">
-                        <Path Data="M2,2 L9,9 M9,2 L2,9" Stroke="#535453" StrokeThickness="1" />
+                        <Path Data="M2,2 L9,9 M9,2 L2,9" Stroke="{DynamicResource PanelSecondary}" StrokeThickness="1" />
                     </Button>
                     <local:LyricsRoll x:Name="PaperRoll" Grid.Row="1" Margin="0,2,0,4" Height="108" />
                     <Grid Grid.Row="2">
-                        <Border BorderThickness="0,1,0,0" BorderBrush="#1C252525" />
-                        <TextBlock x:Name="LyricsCount" VerticalAlignment="Bottom" FontSize="11" Foreground="#666765" />
+                        <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelLine}" />
+                        <TextBlock x:Name="LyricsCount" VerticalAlignment="Bottom" FontSize="11" Foreground="{DynamicResource PanelSecondary}" />
                         <Button Style="{StaticResource BareButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                 Click="OpenLyricsFile" Padding="4,0" ToolTip="打开本地 LRC">
-                            <TextBlock Text="LRC" FontSize="11" Foreground="#666765" />
+                            <TextBlock Text="LRC" FontSize="11" Foreground="{DynamicResource PanelSecondary}" />
                         </Button>
                     </Grid>
                 </Grid>
