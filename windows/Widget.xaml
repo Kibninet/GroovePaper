@@ -23,6 +23,10 @@
         <Geometry x:Key="PreviousIcon">M12,2 L5,7 L12,12 Z M3,2 L4,2 L4,12 L3,12 Z</Geometry>
         <Geometry x:Key="NextIcon">M3,2 L10,7 L3,12 Z M11,2 L12,2 L12,12 L11,12 Z</Geometry>
         <Geometry x:Key="LyricsIcon">M1,3 L13,3 L13,4 L1,4 Z M1,6 L10,6 L10,7 L1,7 Z M1,9 L7,9 L7,10 L1,10 Z</Geometry>
+        <GeometryGroup x:Key="DiscApertureClip" FillRule="EvenOdd">
+            <RectangleGeometry Rect="-48,-48,440,440" />
+            <EllipseGeometry Center="172,172" RadiusX="22" RadiusY="22" />
+        </GeometryGroup>
         <DataTemplate x:Key="OpticalDiscHub">
             <Grid Width="90" Height="90" IsHitTestVisible="False">
                 <Ellipse Stroke="#E0DADC" StrokeThickness="1.35">
@@ -35,12 +39,13 @@
                     </Ellipse.Fill>
                 </Ellipse>
                 <Ellipse Width="61" Height="61" Fill="#D2CDCF" Stroke="#CBC7CB" StrokeThickness=".8" />
-                <Ellipse Width="46" Height="46" Stroke="#E5E0E0" StrokeThickness="1.45">
+                <Ellipse Width="52" Height="52" Stroke="#94EEE9E8" StrokeThickness=".8">
                     <Ellipse.Fill>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint=".8,1">
-                            <GradientStop Color="#BFBEBC" Offset="0" />
-                            <GradientStop Color="#B5B4B2" Offset="1" />
-                        </LinearGradientBrush>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#80565C66" Offset=".846" />
+                            <GradientStop Color="#37565C66" Offset=".93" />
+                            <GradientStop Color="#00565C66" Offset="1" />
+                        </RadialGradientBrush>
                     </Ellipse.Fill>
                 </Ellipse>
             </Grid>
@@ -55,6 +60,24 @@
                                 HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Grid>
         </DataTemplate>
+        <Style x:Key="ShelfDiscShadow" TargetType="ContentControl">
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <Viewbox>
+                            <Grid Width="344" Height="344" Clip="{StaticResource DiscApertureClip}">
+                                <Ellipse Fill="#56000000">
+                                    <Ellipse.Effect>
+                                        <DropShadowEffect Color="#161517" BlurRadius="24" ShadowDepth="4" Opacity=".69" />
+                                    </Ellipse.Effect>
+                                </Ellipse>
+                            </Grid>
+                        </Viewbox>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="BareButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
@@ -169,6 +192,7 @@
                     </Border>
                     <Canvas ClipToBounds="True">
                         <Grid x:Name="Record" Width="344" Height="344" Canvas.Left="8" Canvas.Top="-164"
+                              Clip="{StaticResource DiscApertureClip}"
                               RenderTransformOrigin=".5,.5">
                             <Grid.RenderTransform><TransformGroup>
                                 <RotateTransform x:Name="Spin" />
@@ -282,19 +306,19 @@
                             <TranslateTransform x:Name="CoverDrag" />
                         </TransformGroup>
                     </Grid.RenderTransform>
-                    <Grid.Background>
-                        <LinearGradientBrush StartPoint="0,1" EndPoint="1,0">
-                            <GradientStop Color="#E3E4E5"/>
-                            <GradientStop Offset=".62" Color="#C0C2C4"/>
-                            <GradientStop Offset=".64" Color="#D4D6D8"/>
-                            <GradientStop Offset="1" Color="#A6A9AC"/>
-                        </LinearGradientBrush>
-                    </Grid.Background>
-                    <Ellipse Width="223" Height="223" Stroke="#B2B5B7" StrokeThickness="1.6" />
-                    <Ellipse Width="180" Height="180" Stroke="#AAAEB0" StrokeThickness="1.6" />
-                    <Ellipse Width="137" Height="137" Stroke="#B9BBBD" StrokeThickness="1.6" />
-                    <ContentControl Content="Hub" ContentTemplate="{StaticResource OpticalDiscHub}"
-                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Grid Background="{StaticResource RecordBase}">
+                        <Grid.Clip>
+                            <GeometryGroup FillRule="EvenOdd">
+                                <RectangleGeometry Rect="0,0,360,360" />
+                                <EllipseGeometry Center="180,180" RadiusX="22" RadiusY="22" />
+                            </GeometryGroup>
+                        </Grid.Clip>
+                        <Ellipse Width="223" Height="223" Stroke="#B2B5B7" StrokeThickness="1.6" />
+                        <Ellipse Width="180" Height="180" Stroke="#AAAEB0" StrokeThickness="1.6" />
+                        <Ellipse Width="137" Height="137" Stroke="#B9BBBD" StrokeThickness="1.6" />
+                        <ContentControl Content="Hub" ContentTemplate="{StaticResource OpticalDiscHub}"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
                     <Border x:Name="CoverArt" />
                   </Grid>
                     <Button Style="{StaticResource BareButton}" ToolTip="点击恢复播放，朝屏幕边缘拖动切到下一首" Click="TogglePlayback"
@@ -311,7 +335,7 @@
                 <Canvas.RenderTransform><TranslateTransform x:Name="DockTravel" /></Canvas.RenderTransform>
                 <Grid x:Name="DockDisc" Width="344" Height="344">
                     <Grid.RenderTransform><TranslateTransform x:Name="DockExchange" /></Grid.RenderTransform>
-                    <Grid RenderTransformOrigin=".5,.5">
+                    <Grid RenderTransformOrigin=".5,.5" Clip="{StaticResource DiscApertureClip}">
                         <Grid.RenderTransform><RotateTransform Angle="{Binding Angle, ElementName=Spin}" /></Grid.RenderTransform>
                         <Ellipse Fill="{StaticResource RecordBase}" />
                         <Ellipse x:Name="DockArt" />
@@ -432,20 +456,18 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Grid Width="{Binding Diameter}" Height="{Binding Diameter}" Loaded="ShelfDiscLoaded">
-                                <Ellipse Fill="#56000000" IsHitTestVisible="False">
-                                    <Ellipse.Effect><DropShadowEffect Color="#161517" BlurRadius="13" ShadowDepth="2" Opacity=".65" /></Ellipse.Effect>
-                                </Ellipse>
+                                <ContentControl Style="{StaticResource ShelfDiscShadow}" />
                                 <Button Style="{StaticResource BareButton}" Click="PlayShelfTrack"
                                         Clip="{Binding DiscClip}"
                                         ToolTip="{Binding Tip}" ToolTipService.ShowOnDisabled="True"
                                         ToolTipService.InitialShowDelay="750" AutomationProperties.Name="{Binding Title}">
                                     <Viewbox Width="{Binding Diameter}" Height="{Binding Diameter}">
-                                        <Grid Width="344" Height="344">
+                                        <Grid Width="344" Height="344" Clip="{StaticResource DiscApertureClip}">
                                             <Ellipse Fill="{StaticResource RecordBase}" />
                                             <Ellipse Fill="{Binding Cover}" />
                                             <ContentControl Content="Disc" ContentTemplate="{StaticResource DiscDetails}"
                                                             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
-                                            <Path Fill="#37383D" Width="22" Height="22" Stretch="Uniform"
+                                            <Path Fill="#37383D" Width="22" Height="22" Stretch="Uniform" Margin="0,124,0,0"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
                                                   IsHitTestVisible="False">
                                                 <Path.Style>
@@ -474,11 +496,9 @@
                     <Grid x:Name="ShelfOutgoing" IsHitTestVisible="False" Visibility="Collapsed" Opacity="0"
                           Width="{Binding Width, ElementName=ShelfLive}" Height="{Binding Height, ElementName=ShelfLive}">
                         <Grid.RenderTransform><TranslateTransform x:Name="ShelfOutgoingTravel" /></Grid.RenderTransform>
-                        <Ellipse Fill="#56000000">
-                            <Ellipse.Effect><DropShadowEffect Color="#161517" BlurRadius="15" ShadowDepth="3" Opacity=".72" /></Ellipse.Effect>
-                        </Ellipse>
+                        <ContentControl Style="{StaticResource ShelfDiscShadow}" />
                         <Viewbox>
-                            <Grid Width="344" Height="344" RenderTransformOrigin=".5,.5">
+                            <Grid Width="344" Height="344" RenderTransformOrigin=".5,.5" Clip="{StaticResource DiscApertureClip}">
                                 <Grid.RenderTransform>
                                     <TransformGroup>
                                         <RotateTransform Angle="{Binding Angle, ElementName=Spin}" />
@@ -494,13 +514,11 @@
                     </Grid>
                     <Grid x:Name="ShelfLive" Visibility="Collapsed">
                         <Grid.RenderTransform><TranslateTransform x:Name="ShelfLiveTravel" /></Grid.RenderTransform>
-                        <Ellipse Fill="#56000000" IsHitTestVisible="False">
-                            <Ellipse.Effect><DropShadowEffect Color="#161517" BlurRadius="15" ShadowDepth="3" Opacity=".72" /></Ellipse.Effect>
-                        </Ellipse>
+                        <ContentControl Style="{StaticResource ShelfDiscShadow}" />
                         <Button x:Name="ShelfLiveButton" Style="{StaticResource BareButton}" Click="TogglePlayback"
                                 ToolTip="播放 / 暂停" AutomationProperties.Name="播放 / 暂停">
                             <Viewbox Width="{Binding Width, ElementName=ShelfLive}" Height="{Binding Height, ElementName=ShelfLive}">
-                                <Grid Width="344" Height="344" RenderTransformOrigin=".5,.5">
+                                <Grid Width="344" Height="344" RenderTransformOrigin=".5,.5" Clip="{StaticResource DiscApertureClip}">
                                     <Grid.RenderTransform>
                                         <TransformGroup>
                                             <RotateTransform x:Name="ShelfSpin" Angle="{Binding Angle, ElementName=Spin}" />

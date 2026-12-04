@@ -6,12 +6,12 @@
 
 Windows x64 有两个下载包。升级时先从右键菜单退出旧版，再用新包里的程序覆盖原来的 `GroovePaper.exe`。保留原路径和文件名，任务栏快捷方式和开机自启可以继续使用。
 
-- 轻量版 `GroovePaper-1.8.9-Windows-x64-Lite.zip`，解压后运行 `GroovePaper.exe`。使用系统已有的 [.NET 8 Windows Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/8.0)。
-- 独立版 `GroovePaper-1.8.9-Windows-x64.exe`，随包携带 .NET 和 WPF 运行库，双击即可运行。覆盖安装时把下载的文件改名为 `GroovePaper.exe`。
+- 轻量版 `GroovePaper-1.8.10-Windows-x64-Lite.zip`，解压后运行 `GroovePaper.exe`。使用系统已有的 [.NET 8 Windows Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/8.0)。
+- 独立版 `GroovePaper-1.8.10-Windows-x64.exe`，随包携带 .NET 和 WPF 运行库，双击即可运行。覆盖安装时把下载的文件改名为 `GroovePaper.exe`。
 
 已发布版本可在 [GitHub Releases](https://github.com/Kibninet/GroovePaper/releases) 下载。
 
-- 专辑封面铺满唱片外圈，盘心采用银灰光盘同心环和浅色芯面。
+- 专辑封面铺满唱片外圈，银灰同心环保留中心孔和孔沿阴影，贴边时可透出桌面。
 - 右键菜单里的「开机自启」可让小组件随 Windows 登录启动。开关状态以系统的启动项为准；换了位置或升级后，会自动改成当前这份程序。
 - 拖到屏幕任一边缘松手，唱片会贴边，亚克力面板和投影渐隐。默认只留半张唱片和一行透明底的当前歌词。鼠标靠近唱片后，歌名、前后歌词、播放控件和本机次数会浮出。右键可隐藏歌词或关闭吸附。
 - 贴边后，右键选「贴边歌词位置 → 拖动调整」，拖住歌词上方的「拖动歌词」，松手即保存。四条边分别记住位置。菜单中的「恢复默认」只重置当前边，歌词会回到唱片旁。
@@ -41,7 +41,7 @@ Windows x64 有两个下载包。升级时先从右键菜单退出旧版，再�
 ```powershell
 dotnet publish ./windows/GroovePaper.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o ./dist/windows-release
 dotnet publish ./windows/GroovePaper.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o ./dist/windows-release-lite
-Compress-Archive -Path ./dist/windows-release-lite/GroovePaper.exe -DestinationPath ./dist/GroovePaper-1.8.9-Windows-x64-Lite.zip -CompressionLevel Optimal
+Compress-Archive -Path ./dist/windows-release-lite/GroovePaper.exe -DestinationPath ./dist/GroovePaper-1.8.10-Windows-x64-Lite.zip -CompressionLevel Optimal
 ```
 
 Windows 构建需要 .NET 8 SDK。字体许可见 `shared/IBM-Plex-OFL.txt`。
