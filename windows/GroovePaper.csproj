@@ -6,13 +6,12 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>GroovePaper</AssemblyName>
-    <Version>1.9.1</Version>
+    <Version>1.9.2</Version>
     <ApplicationIcon>Assets/GroovePaper.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <Resource Include="Assets/GroovePaper.ico" />
-    <Resource Include="Assets/StartupReveal.zip" />
     <Resource Include="../shared/*.ttf" Link="Fonts/%(Filename)%(Extension)" />
     <Resource Include="../shared/IBM-Plex-OFL.txt" Link="Fonts/IBM-Plex-OFL.txt" />
   </ItemGroup>

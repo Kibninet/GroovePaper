@@ -77,11 +77,11 @@ public partial class Widget
 
     private void DrawLaunchFrame(double seconds)
     {
-        CardLayer.Opacity = LaunchTiming.Ease(seconds, LaunchTiming.PanelStart, 4.34);
-        var arrival = 1 - Math.Pow(1 - LaunchTiming.Progress(seconds, 4.22, 4.89), 2.7);
+        CardLayer.Opacity = LaunchTiming.Ease(seconds, LaunchTiming.PanelStart, LaunchTiming.PanelFull);
+        var arrival = 1 - Math.Pow(1 - LaunchTiming.Progress(seconds, LaunchTiming.DropStart, LaunchTiming.DropEnd), 2.7);
         LaunchDiscTravel.Y = -188 * (1 - arrival);
         LaunchCoverTravel.Y = -360 * (1 - arrival);
-        TrackDetails.Opacity = LaunchTiming.Ease(seconds, 4.51, 5);
+        TrackDetails.Opacity = LaunchTiming.Ease(seconds, LaunchTiming.DropStart + .28, LaunchTiming.End);
         _launchIntro?.Brand.ShowFrame(seconds);
     }
 
