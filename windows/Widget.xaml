@@ -168,11 +168,11 @@
       <Grid x:Name="CardLayer" Margin="12">
         <Viewbox Stretch="Uniform">
             <Grid Width="360" Height="360">
-                    <Border CornerRadius="53" BorderThickness="1" BorderBrush="#78FFFFFF" Background="{DynamicResource Paper}">
+                    <Border CornerRadius="53" Background="{DynamicResource Paper}">
                         <Border.Effect>
-                            <DropShadowEffect Color="#252220" BlurRadius="18" Direction="270" ShadowDepth="4" Opacity=".25" />
+                            <DropShadowEffect Color="#252220" BlurRadius="20" Direction="270" ShadowDepth="5" Opacity=".30" />
                         </Border.Effect>
-                        <Border Margin="1" CornerRadius="52" IsHitTestVisible="False">
+                        <Border CornerRadius="53" IsHitTestVisible="False">
                             <Border.Background>
                                 <RadialGradientBrush Center=".08,0" GradientOrigin=".0,0" RadiusX=".86" RadiusY=".91">
                                     <GradientStop Color="{DynamicResource PanelGlint}" />
