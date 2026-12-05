@@ -35,12 +35,14 @@ internal readonly record struct TrackSignature(string Title, string Artist, stri
 
     internal bool Matches(string title, string artist, string album, double seconds)
     {
-        var namesMatch = SameName(Title, title) && (SameName(Artist, artist) ||
-            Credits(Artist).SequenceEqual(Credits(artist), StringComparer.OrdinalIgnoreCase));
+        var namesMatch = SameName(Title, title) && SameArtist(Artist, artist);
         if (!namesMatch) return false;
         if (Seconds > 0) return seconds > 0 && Math.Abs(seconds - Seconds) <= 2;
         return Album.Length > 0 && SameName(Album, album);
     }
+
+    internal static bool SameArtist(string first, string second) => SameName(first, second) ||
+        Credits(first).SequenceEqual(Credits(second), StringComparer.OrdinalIgnoreCase);
 }
 
 internal static class MediaCatalog

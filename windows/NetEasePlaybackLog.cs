@@ -51,7 +51,7 @@ internal sealed class NetEasePlaybackLog
 
     public NetEasePlaybackLog(string path) => _path = path;
 
-    public Snapshot? Read(int processId, NetEaseSong song)
+    public Snapshot? Read(int processId, NetEaseSong? song, long earliestAnchor = 0)
     {
         try
         {
@@ -100,10 +100,12 @@ internal sealed class NetEasePlaybackLog
         }
 
         if (_songId.Length == 0) return null;
-        var sameSong = song.Id.Length > 0 ? song.Id == _songId
-            : _current is { } known && song.Title.Equals(known.Title, StringComparison.OrdinalIgnoreCase);
+        var sameSong = song is null ? _anchor > 0 && _anchor >= earliestAnchor
+            : song.Id.Length > 0 ? song.Id == _songId
+            : _current is { } known && TrackSignature.SameName(song.Title, known.Title) &&
+              (known.Artist.Length == 0 || TrackSignature.SameArtist(song.Artist, known.Artist));
         if (!sameSong) return null;
-        var duration = _duration > 0 ? _duration : song.Duration.TotalMilliseconds;
+        var duration = _duration > 0 ? _duration : song?.Duration.TotalMilliseconds ?? 0;
         return new Snapshot(_songId, _current, PositionAt(Environment.TickCount64), duration, _playing, _hasPosition);
     }
 

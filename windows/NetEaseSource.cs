@@ -71,14 +71,31 @@ internal sealed class NetEaseSource
             var caption = new StringBuilder(512);
             GetWindowText(_window, caption, caption.Capacity);
             title = caption.ToString().Trim();
-            if (!title.Contains(" - ", StringComparison.Ordinal)) return null;
         }
         _playerId = playerId;
         UpdateQueue();
         var split = title.LastIndexOf(" - ", StringComparison.Ordinal);
-        var song = _songs.GetValueOrDefault(title)
-            ?? new NetEaseSong("", title[..split].Trim(), title[(split + 3)..].Trim(), TimeSpan.Zero, "");
-        var playback = _playback.Read(playerId, song);
+        var song = _songs.GetValueOrDefault(title);
+        if (song is null && split >= 0)
+            song = new NetEaseSong("", title[..split].Trim(), title[(split + 3)..].Trim(), TimeSpan.Zero, "");
+        long earliestAnchor = 0;
+        if (song is null)
+        {
+            // A hidden window can keep just the application name. Exclude events from a recycled PID.
+            try
+            {
+                using var host = Process.GetProcessById(playerId);
+                earliestAnchor = Environment.TickCount64 - (long)(DateTime.UtcNow - host.StartTime.ToUniversalTime()).TotalMilliseconds;
+            }
+            catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                return null;
+            }
+        }
+        var playback = _playback.Read(playerId, song, earliestAnchor);
+        if (song is null && playback is not null)
+            song = playback.Metadata ?? _queue.FirstOrDefault(item => item?.Id == playback.SongId);
+        if (song is null) return null;
         var audio = playback?.Playing ?? FindAudioState(identities);
         var cover = song.Cover.Length > 0 ? song.Cover : playback?.Metadata?.Cover ?? "";
         var albumId = song.AlbumId.Length > 0 ? song.AlbumId : playback?.Metadata?.AlbumId ?? "";

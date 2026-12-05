@@ -90,8 +90,9 @@ internal sealed class MediaSource : IDisposable
         if (_sessionArtwork is { IsCompletedSuccessfully: true, Result: { } availableArt })
             _metadata.Art = availableArt;
         var changedTrack = false;
-        if (_metadataChanged || (_metadata.Art is null && _metadata.Title.Length > 0 &&
-                                 System.Diagnostics.Stopwatch.GetElapsedTime(_metadataReadAt).TotalSeconds >= 3))
+        var metadataAge = System.Diagnostics.Stopwatch.GetElapsedTime(_metadataReadAt).TotalSeconds;
+        var metadataEvent = _metadataChanged;
+        if (metadataEvent || metadataAge >= (_metadata.Title.Length == 0 ? 1 : _metadata.Art is null ? 3 : 5))
         {
             _metadataChanged = false;
             _metadataReadAt = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -105,8 +106,9 @@ internal sealed class MediaSource : IDisposable
                 changedTrack = _metadata.Title.Length > 0 &&
                     (_metadata.Title != reportedTitle || _metadata.Artist != reportedArtist ||
                      (_metadata.Album.Length > 0 && reportedAlbum.Length > 0 && _metadata.Album != reportedAlbum));
-                _sessionArtwork = LoadArtAsync(properties);
-                var loadedArt = _sessionArtwork.IsCompletedSuccessfully ? _sessionArtwork.Result : null;
+                if (changedTrack || _metadata.Art is null && _sessionArtwork?.IsCompleted != false || metadataEvent)
+                    _sessionArtwork = LoadArtAsync(properties);
+                var loadedArt = _sessionArtwork is { IsCompletedSuccessfully: true } ? _sessionArtwork.Result : null;
                 _metadata = (reportedTitle, reportedArtist,
                     !changedTrack && reportedAlbum.Length == 0 ? _metadata.Album : reportedAlbum,
                     loadedArt ?? (changedTrack ? null : _metadata.Art));
@@ -153,7 +155,9 @@ internal sealed class MediaSource : IDisposable
         var songId = "";
         var albumId = "";
         if (netease && neteaseTrack is { } match &&
-            (title.Length == 0 || title.Equals(match.Title, StringComparison.OrdinalIgnoreCase)))
+            (title.Length == 0 || TrackSignature.SameName(title, match.Title)) &&
+            (artist.Length == 0 || match.Artist.Length == 0 || TrackSignature.SameArtist(artist, match.Artist)) &&
+            (albumTitle.Length == 0 || match.AlbumTitle.Length == 0 || TrackSignature.SameName(albumTitle, match.AlbumTitle)))
         {
             if (title.Length == 0) title = match.Title;
             if (artist.Length == 0) artist = match.Artist;

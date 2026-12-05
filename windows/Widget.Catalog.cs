@@ -41,6 +41,7 @@ public partial class Widget
         if (MediaCatalog.ValidSongId(_catalogSongId)) return Task.FromResult<string?>(_catalogSongId);
         if (_catalogSignature is not { } signature) return Task.FromResult<string?>(null);
         _catalogRequest ??= new CancellationTokenSource();
+        if (_catalogMatch is { IsFaulted: true } or { IsCanceled: true }) _catalogMatch = null;
         return _catalogMatch ??= MediaCatalog.FindNetEaseSongAsync(signature, _catalogRequest.Token);
     }
 

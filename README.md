@@ -6,8 +6,8 @@
 
 Windows x64 有两个下载包。升级时先从右键菜单退出旧版，再用新包里的程序覆盖原来的 `GroovePaper.exe`。保留原路径和文件名，任务栏快捷方式和开机自启可以继续使用。
 
-- 轻量版 `GroovePaper-1.9.5-Windows-x64-Lite.zip`，解压后运行 `GroovePaper.exe`。使用系统已有的 [.NET 8 Windows Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/8.0)。
-- 独立版 `GroovePaper-1.9.5-Windows-x64.exe`，随包携带 .NET 和 WPF 运行库，双击即可运行。覆盖安装时把下载的文件改名为 `GroovePaper.exe`。
+- 轻量版 `GroovePaper-1.9.6-Windows-x64-Lite.zip`，解压后运行 `GroovePaper.exe`。使用系统已有的 [.NET 8 Windows Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/8.0)。
+- 独立版 `GroovePaper-1.9.6-Windows-x64.exe`，随包携带 .NET 和 WPF 运行库，双击即可运行。覆盖安装时把下载的文件改名为 `GroovePaper.exe`。
 
 已发布版本可在 [GitHub Releases](https://github.com/Kibninet/GroovePaper/releases) 下载。
 
@@ -43,7 +43,7 @@ Windows x64 有两个下载包。升级时先从右键菜单退出旧版，再�
 ```powershell
 dotnet publish ./windows/GroovePaper.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o ./dist/windows-release
 dotnet publish ./windows/GroovePaper.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o ./dist/windows-release-lite
-Compress-Archive -Path ./dist/windows-release-lite/GroovePaper.exe -DestinationPath ./dist/GroovePaper-1.9.5-Windows-x64-Lite.zip -CompressionLevel Optimal
+Compress-Archive -Path ./dist/windows-release-lite/GroovePaper.exe -DestinationPath ./dist/GroovePaper-1.9.6-Windows-x64-Lite.zip -CompressionLevel Optimal
 ```
 
 Windows 构建需要 .NET 8 SDK。字体许可见 `shared/IBM-Plex-OFL.txt`。

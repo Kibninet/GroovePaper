@@ -106,15 +106,15 @@ public sealed class LyricsRoll : FrameworkElement
         {
             var leaving = _direction > 0 ? previous.Before : previous.After;
             DrawLine(drawing, leaving, -_direction, -2 * _direction, progress, 1 - progress);
-            DrawLine(drawing, previous.DisplayText, 0, -_direction, progress, previous.Index < 0 ? NeighborOpacity : 1);
-            DrawLine(drawing, _frame.DisplayText, _direction, 0, progress, _frame.Index < 0 ? NeighborOpacity : 1);
+            DrawLine(drawing, previous.DisplayText, 0, -_direction, progress);
+            DrawLine(drawing, _frame.DisplayText, _direction, 0, progress);
             var entering = _direction > 0 ? _frame.After : _frame.Before;
             DrawLine(drawing, entering, 2 * _direction, _direction, progress, progress);
         }
         else
         {
             DrawLine(drawing, _frame.Before, -1, -1, 1);
-            DrawLine(drawing, _frame.DisplayText, 0, 0, 1, _frame.Index < 0 ? NeighborOpacity : 1);
+            DrawLine(drawing, _frame.DisplayText, 0, 0, 1);
             DrawLine(drawing, _frame.After, 1, 1, 1);
         }
         drawing.Pop();

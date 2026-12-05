@@ -369,31 +369,47 @@ public partial class Widget
         }
         catch (Exception exception) when (exception is IOException or HttpRequestException or JsonException or OperationCanceledException)
         {
-            if (!_closed && !token.IsCancellationRequested && key == _lyricTrack && LyricsPopup.IsOpen && LyricsEnabled)
-                LyricsMessage("暂时读不到歌词，可打开本地 LRC");
+            if (_closed || token.IsCancellationRequested || key != _lyricTrack || !LyricsPopup.IsOpen || !LyricsEnabled) return;
+            LyricsMessage("歌词读取失败，稍后重试");
+            try { await Task.Delay(TimeSpan.FromSeconds(30), token); }
+            catch (OperationCanceledException) { return; }
+            if (!_closed && !token.IsCancellationRequested && LyricsPopup.IsOpen && LyricsEnabled && key == _lyricTrack)
+                RefreshLyrics();
         }
     }
 
     private async Task<TimedLyrics?> FindLyricsAsync(string id, TrackSignature? signature, CancellationToken token)
     {
+        Exception? providerError = null;
+        async Task<TimedLyrics?> TryProvider(Func<Task<TimedLyrics?>> read)
+        {
+            try { return await read(); }
+            catch (Exception error) when (!token.IsCancellationRequested &&
+                (error is IOException or HttpRequestException or JsonException or OperationCanceledException))
+            {
+                providerError = error;
+                return null;
+            }
+        }
         var confirmedId = MediaCatalog.ValidSongId(id);
         if (confirmedId)
         {
-            var direct = await ReadLyricsProvider(() => TimedLyrics.FetchAsync(id, token), token);
+            var direct = await TryProvider(() => TimedLyrics.FetchAsync(id, token));
             if (direct is { Count: > 0 }) return direct;
         }
-        if (signature is not { } query) return null;
-        var synced = await ReadLyricsProvider(() => MediaCatalog.FindSyncedLyricsAsync(query, token), token);
-        if (synced is { Count: > 0 } || confirmedId) return synced;
-        token.ThrowIfCancellationRequested();
-        return await CatalogMatch().WaitAsync(token) is { } match ? await TimedLyrics.FetchAsync(match, token) : null;
-    }
-
-    private static async Task<TimedLyrics?> ReadLyricsProvider(Func<Task<TimedLyrics?>> read, CancellationToken token)
-    {
-        try { return await read(); }
-        catch (Exception error) when (!token.IsCancellationRequested &&
-            (error is IOException or HttpRequestException or JsonException or OperationCanceledException)) { return null; }
+        if (signature is { } query)
+        {
+            var synced = await TryProvider(() => MediaCatalog.FindSyncedLyricsAsync(query, token));
+            if (synced is { Count: > 0 }) return synced;
+            token.ThrowIfCancellationRequested();
+            if (!confirmedId && await CatalogMatch().WaitAsync(token) is { } match)
+            {
+                var fallback = await TimedLyrics.FetchAsync(match, token);
+                if (fallback is { Count: > 0 }) return fallback;
+            }
+        }
+        if (providerError is not null) throw new HttpRequestException("Lyric lookup failed.", providerError);
+        return null;
     }
 
     private void DrawLyrics(TimeSpan position)
