@@ -77,11 +77,21 @@ public partial class Widget
 
     private void DrawLaunchFrame(double seconds)
     {
-        CardLayer.Opacity = LaunchTiming.Ease(seconds, LaunchTiming.PanelStart, LaunchTiming.PanelFull);
-        var arrival = 1 - Math.Pow(1 - LaunchTiming.Progress(seconds, LaunchTiming.DropStart, LaunchTiming.DropEnd), 2.7);
+        var arrival = LaunchTiming.Ease(seconds, LaunchTiming.LandingStart, LaunchTiming.InkFadeEnd);
+        CardLayer.Opacity = LaunchTiming.Ease(arrival, 0, .68);
+        // Reveal the surface downwards, leaving room around its edge for the acrylic shadow.
+        const double bleed = 30;
+        if (arrival < 1)
+        {
+            var curtain = CardLayer.Clip as RectangleGeometry ?? new RectangleGeometry();
+            curtain.Rect = new Rect(-bleed, -bleed, CardLayer.ActualWidth + 2 * bleed,
+                (CardLayer.ActualHeight + 2 * bleed) * LaunchTiming.Ease(arrival, 0, .74));
+            CardLayer.Clip = curtain;
+        }
+        else CardLayer.Clip = null;
         LaunchDiscTravel.Y = -188 * (1 - arrival);
         LaunchCoverTravel.Y = -360 * (1 - arrival);
-        TrackDetails.Opacity = LaunchTiming.Ease(seconds, LaunchTiming.DropStart + .28, LaunchTiming.End);
+        TrackDetails.Opacity = LaunchTiming.Ease(seconds, LaunchTiming.Seated, LaunchTiming.End);
         _launchIntro?.Brand.ShowFrame(seconds);
     }
 
@@ -94,6 +104,7 @@ public partial class Widget
         if (_closed) return;
 
         LaunchDiscTravel.Y = LaunchCoverTravel.Y = 0;
+        CardLayer.Clip = null;
         CardLayer.Opacity = TrackDetails.Opacity = 1;
         CardLayer.IsHitTestVisible = true;
         SizeGrip.Visibility = Visibility.Visible;

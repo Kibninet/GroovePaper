@@ -6,15 +6,11 @@ namespace GroovePaper;
 
 internal static class LaunchTiming
 {
-    internal const double RevealEnd = 2.27;
-    internal const double PanelStart = 3.86;
-    internal const double PanelFull = 4.50;
-    internal const double InscriptionSeated = 4.66;
-    internal const double InkFadeStart = 5.36;
-    internal const double InkFadeEnd = 6.16;
-    internal const double DropStart = 6.06;
-    internal const double DropEnd = 6.72;
-    internal const double End = 6.88;
+    internal const double RevealEnd = (double)LaunchGlass.FrameCount / LaunchGlass.FrameRate;
+    internal const double LandingStart = 3.35;
+    internal const double Seated = LandingStart + .36;
+    internal const double InkFadeEnd = Seated + .22;
+    internal const double End = InkFadeEnd + .08;
 
     internal static double Progress(double time, double from, double until) =>
         Math.Clamp((time - from) / (until - from), 0, 1);
@@ -28,7 +24,6 @@ internal static class LaunchTiming
 
 internal sealed class LaunchBrand : FrameworkElement
 {
-    private const double MarkFraction = .303;
     private readonly Typeface _authorFace;
     private readonly Typeface _titleFace;
     private InkWord? _author;
@@ -42,6 +37,7 @@ internal sealed class LaunchBrand : FrameworkElement
 
     internal LaunchBrand(FontFamily font, AcrylicTheme theme)
     {
+        LaunchGlass.Prepare();
         _authorFace = new Typeface(font, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
         _titleFace = new Typeface(font, FontStyles.Normal, FontWeights.Medium, FontStretches.Normal);
         TextOptions.SetTextRenderingMode(this, TextRenderingMode.Grayscale);
@@ -74,8 +70,9 @@ internal sealed class LaunchBrand : FrameworkElement
         if (ActualWidth <= 0 || ActualHeight <= 0 || _time >= LaunchTiming.InkFadeEnd) return;
 
         var dpi = VisualTreeHelper.GetDpi(this);
-        var density = Math.Clamp(Math.Min(ActualWidth / 720, ActualHeight / 730), .55, 1.3);
-        var hero = Math.Min(320 * density, ActualHeight * .52);
+        var panelSize = Math.Min(Destination.Width, Destination.Height);
+        if (panelSize <= 0) return;
+        var hero = Math.Min(panelSize * 1.22, Math.Min(ActualWidth, ActualHeight) * .68);
         var origin = new Point(ActualWidth / 2, ActualHeight / 2);
         if (_time < LaunchTiming.RevealEnd)
         {
@@ -83,25 +80,26 @@ internal sealed class LaunchBrand : FrameworkElement
             return;
         }
 
-        var shift = LaunchTiming.Ease(_time, LaunchTiming.RevealEnd, 2.87);
-        var authorRoll = LaunchTiming.Ease(_time, 2.38, 2.94);
-        var titleRoll = LaunchTiming.Ease(_time, 2.99, 3.45);
-        var enter = LaunchTiming.Ease(_time, LaunchTiming.PanelStart, LaunchTiming.InscriptionSeated);
-        var engraved = LaunchTiming.Ease(_time, 4.12, LaunchTiming.InscriptionSeated);
-        var fade = 1 - LaunchTiming.Ease(_time, LaunchTiming.InkFadeStart, LaunchTiming.InkFadeEnd);
-        var footer = new Point(Destination.X + Destination.Width / 2, Destination.Bottom - Destination.Height * .167);
+        var shift = LaunchTiming.Ease(_time, LaunchTiming.RevealEnd, 2.68);
+        var authorRoll = LaunchTiming.Ease(_time, LaunchTiming.RevealEnd, 2.69);
+        var titleRoll = LaunchTiming.Ease(_time, 2.71, 3.04);
+        var enter = LaunchTiming.Ease(_time, LaunchTiming.LandingStart, LaunchTiming.Seated);
+        var engraved = LaunchTiming.Ease(enter, .60, .98);
+        var fade = 1 - LaunchTiming.Ease(_time, LaunchTiming.Seated, LaunchTiming.InkFadeEnd);
+        var footer = new Point(Destination.X + Destination.Width / 2, Destination.Bottom - panelSize * .097);
         var anchor = origin + (footer - origin) * enter;
-        const double titleFontSize = 39;
+        const double titleFontSize = 24;
         const string titleLabel = "GrooveMusicPlayer";
-        var nominalTitleWidth = titleLabel.Length * .6 * titleFontSize * density;
-        var scale = density * (1 + (Math.Clamp(Destination.Width / (nominalTitleWidth + 28), .20, .58) - 1) * enter);
-        var author = Word(ref _author, _authorFace, "Kibninet", 32 * scale, dpi.PixelsPerDip);
+        // Size both states against the actual acrylic, including on wide and high-DPI desktops.
+        var scale = panelSize / 320 * (1 - .53 * enter);
+        var author = Word(ref _author, _authorFace, "Kibninet", 20 * scale, dpi.PixelsPerDip);
         var title = Word(ref _title, _titleFace, titleLabel, titleFontSize * scale, dpi.PixelsPerDip);
-        var markSize = 24 * scale;
-        var rowWidth = markSize + 12 * scale + author.WidthIncludingTrailingWhitespace;
-        var baseRow = anchor.Y + (12 + 27 * titleRoll) * scale;
+        var markSize = 16 * scale;
+        var rowWidth = markSize + 6 * scale + author.WidthIncludingTrailingWhitespace;
+        var baseRow = anchor.Y + (4 + 10 * titleRoll) * scale;
         var rowMark = new Point(anchor.X - (rowWidth - markSize) / 2, baseRow);
-        var currentMark = hero * MarkFraction + (markSize - hero * MarkFraction) * shift;
+        var heroMark = hero * LaunchGlass.FinishedMarkFraction;
+        var currentMark = heroMark + (markSize - heroMark) * shift;
         var markCenter = Snap(anchor + (rowMark - anchor) * shift, dpi);
         var face = engraved > 0 ? AcrylicTheme.Brush(AcrylicTheme.Mix(_theme.Ink, _carvedInk, engraved)) : _ink;
 
@@ -116,9 +114,10 @@ internal sealed class LaunchBrand : FrameworkElement
         }
         LaunchGlass.DrawMark(drawing, markCenter, currentMark, face);
         if (authorRoll > 0)
-            RollWord(drawing, author, new Point(anchor.X + (rowWidth - author.Width) / 2, baseRow), authorRoll, engraved, face, dpi);
+            RollWord(drawing, author, new Point(markCenter.X + currentMark / 2 + 6 * scale + author.Width / 2,
+                baseRow), authorRoll, engraved, face, dpi);
         if (titleRoll > 0)
-            RollWord(drawing, title, new Point(anchor.X, anchor.Y - 14 * scale), titleRoll, engraved, face, dpi);
+            RollWord(drawing, title, new Point(anchor.X, anchor.Y - 12 * scale), titleRoll, engraved, face, dpi);
         drawing.Pop();
     }
 
@@ -144,7 +143,7 @@ internal sealed class LaunchBrand : FrameworkElement
         if (engraved > 0)
         {
             drawing.PushOpacity(engraved);
-            var bevel = new Vector(1 / dpi.DpiScaleX, 1 / dpi.DpiScaleY);
+            var bevel = new Vector(.45 / dpi.DpiScaleX, .72 / dpi.DpiScaleY);
             word.SetForegroundBrush(_cutShade);
             drawing.DrawText(word, position - bevel);
             word.SetForegroundBrush(_cutLight);
