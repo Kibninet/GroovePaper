@@ -78,26 +78,11 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="WidgetFocus" TargetType="Control">
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Control">
-                        <Border x:Name="Cue" Visibility="Collapsed" Margin="2" CornerRadius="5" BorderThickness="1"
-                                BorderBrush="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" IsHitTestVisible="False" />
-                        <ControlTemplate.Triggers>
-                            <DataTrigger Binding="{Binding KeyboardActive, Source={x:Static local:FocusCues.Current}}" Value="True">
-                                <Setter TargetName="Cue" Property="Visibility" Value="Visible" />
-                            </DataTrigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
         <Style TargetType="Thumb">
-            <Setter Property="FocusVisualStyle" Value="{StaticResource WidgetFocus}" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         </Style>
         <Style x:Key="BareButton" TargetType="Button">
-            <Setter Property="FocusVisualStyle" Value="{StaticResource WidgetFocus}" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Cursor" Value="Hand" />
@@ -130,13 +115,6 @@
                     </Storyboard></BeginStoryboard></DataTrigger.ExitActions>
                 </DataTrigger>
                 <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#18252525" /></Trigger>
-                <MultiDataTrigger>
-                    <MultiDataTrigger.Conditions>
-                        <Condition Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource Self}}" Value="True" />
-                        <Condition Binding="{Binding KeyboardActive, Source={x:Static local:FocusCues.Current}}" Value="True" />
-                    </MultiDataTrigger.Conditions>
-                    <Setter Property="Opacity" Value="1" />
-                </MultiDataTrigger>
             </Style.Triggers>
         </Style>
     </Window.Resources>
@@ -144,7 +122,7 @@
         <ContextMenu FontFamily="{StaticResource Mono}" Foreground="#252525">
             <ContextMenu.Resources>
                 <Style TargetType="MenuItem">
-                    <Setter Property="FocusVisualStyle" Value="{StaticResource WidgetFocus}" />
+                    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
                 </Style>
             </ContextMenu.Resources>
             <ContextMenu.Template>
