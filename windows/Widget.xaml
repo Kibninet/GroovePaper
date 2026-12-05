@@ -78,7 +78,26 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="WidgetFocus" TargetType="Control">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Control">
+                        <Border x:Name="Cue" Visibility="Collapsed" Margin="2" CornerRadius="5" BorderThickness="1"
+                                BorderBrush="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" IsHitTestVisible="False" />
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding KeyboardActive, Source={x:Static local:FocusCues.Current}}" Value="True">
+                                <Setter TargetName="Cue" Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="Thumb">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource WidgetFocus}" />
+        </Style>
         <Style x:Key="BareButton" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource WidgetFocus}" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Cursor" Value="Hand" />
@@ -95,7 +114,6 @@
         <Style x:Key="ShelfButton" BasedOn="{StaticResource BareButton}" TargetType="Button">
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#14252525" /></Trigger>
-                <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Background" Value="#25252525" /></Trigger>
                 <Trigger Property="IsEnabled" Value="False"><Setter Property="Cursor" Value="Arrow" /></Trigger>
             </Style.Triggers>
         </Style>
@@ -103,20 +121,32 @@
             <Setter Property="Opacity" Value="0" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                    <Setter Property="Opacity" Value=".75" />
                     <DataTrigger.EnterActions><BeginStoryboard><Storyboard>
-                        <DoubleAnimation Storyboard.TargetProperty="Opacity" To=".75" Duration="0:0:0.17" />
+                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To=".75" Duration="0:0:0.17" FillBehavior="Stop" />
                     </Storyboard></BeginStoryboard></DataTrigger.EnterActions>
                     <DataTrigger.ExitActions><BeginStoryboard><Storyboard>
-                        <DoubleAnimation Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.23" />
+                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From=".75" Duration="0:0:0.23" FillBehavior="Stop" />
                     </Storyboard></BeginStoryboard></DataTrigger.ExitActions>
                 </DataTrigger>
                 <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#18252525" /></Trigger>
-                <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Background" Value="#25252525" /></Trigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource Self}}" Value="True" />
+                        <Condition Binding="{Binding KeyboardActive, Source={x:Static local:FocusCues.Current}}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Opacity" Value="1" />
+                </MultiDataTrigger>
             </Style.Triggers>
         </Style>
     </Window.Resources>
     <Window.ContextMenu>
         <ContextMenu FontFamily="{StaticResource Mono}" Foreground="#252525">
+            <ContextMenu.Resources>
+                <Style TargetType="MenuItem">
+                    <Setter Property="FocusVisualStyle" Value="{StaticResource WidgetFocus}" />
+                </Style>
+            </ContextMenu.Resources>
             <ContextMenu.Template>
                 <ControlTemplate TargetType="ContextMenu">
                     <Border CornerRadius="12" Padding="4" Margin="6" Background="{StaticResource MenuPaper}"
